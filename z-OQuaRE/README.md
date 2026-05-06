@@ -2,4 +2,4 @@
 
 ## Basic Metrics
 
-![Table of basic elements and their properties](..\Images\BasicMetrics.png)
+![Table of basic elements and their properties](../Images/BasicMetrics.PNG)
