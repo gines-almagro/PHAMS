@@ -273,6 +273,78 @@ upper bound, which is the condition required by Rule 4.
 The magnitude $\rho$ quantifies the raw intensity of multiple inheritance at the leaf level: the mean number of direct superclasses per leaf class. A value of $\rho = 1$ (Score 5) indicates that every leaf class inherits from exactly one parent, the ideal single-inheritance case at the terminal level; values growing beyond 8 (Score 1) reveal that the average leaf class is embedded in a dense multiple-inheritance web, significantly increasing reasoning complexity and reducing the maintainability of the hierarchy at its most sensitive structural frontier. The phase $\theta_{\mathrm{NAC}}$ captures the relative heterogeneity of parent counts across all leaf classes. A low $\theta_{\mathrm{NAC}}$ ($\theta_{\mathrm{NAC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that multiple inheritance is uniformly distributed across all leaf classes: every leaf contributes similarly to the high mean parent count, indicating a pervasive and standardised modelling pattern in which multiple inheritance has been adopted as a global design convention rather than as a targeted exception, a deeply embedded architectural flaw that requires a global redesign of the leaf-level inheritance structure. A high $\theta_{\mathrm{NAC}}$ ($\theta \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small subset of leaf classes with many direct parents while the majority of leaves retain single-parent inheritance: the multiple-inheritance overuse is confined to specific terminal nodes or isolated sub-hierarchies and can be resolved by targeted refactoring of those leaf classes without triggering a global schema redesign. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the multiple-inheritance problem is localised and amenable to surgical intervention; a negative value signals that the defect is systemic and triggers a global inheritance-restructuring protocol targeting the leaf population. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no
 refactoring action is warranted.
 
+### $Z_{NOC}$ -- Number of Children Classes
+
+#### Description
+
+Measures the mean and dispersion of the number of direct subclasses per non-leaf class, quantifying the branching factor of the inheritance hierarchy among the classes that actively participate in the taxonomic structure as parent nodes.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{NOCOnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) \;+\; sub(C^{\mathrm{thing}})}
+        {|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}|},
+$$
+
+where:
+
+* $C_i$ is the $i^th$ named class in the ontology (excluding *owl:Thing*), with $i = 1,\dots,|C|$.
+* $sub(C_i)$ is the number of direct subclasses of the named class $C_i$.
+* $C^{\mathrm{thing}}$ denotes *owl:Thing*, and $sub(C^{\mathrm{thing}})$ is its number of direct subclasses.
+* $|C^{\mathrm{thing}}|$ is the total number of classes including *owl:Thing*, i.e., $|C| + 1$.
+* $|C^{\mathrm{leaf}}|$ is the total number of leaf classes (leaves among the named classes).
+
+Leaf classes are excluded from the denominator because their child count is identically zero by definition, and their inclusion would artificially dilute the mean branching factor of the active parent population. Every non-leaf class has at least one direct subclass, so $\displaystyle\sum_{i=1}^{|C|} sub(C_i) \;+\; sub(C^{\mathrm{thing}}) \geq |C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}|$, which implies $\rho \geq 1$ with the structural minimum $\rho = 1$ reached exactly when every non-leaf class has exactly one direct subclass, a perfectly linear chain with no branching. The effective domain is $\rho \in [1,\,+\infty)$.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{NOC}} = \rho \cdot e^{\,i\,\theta_{\mathrm{NOC}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{NOC}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{NOC}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(12,\,8,\,6,\,3,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 8.49$ | $(5.66,8.49]$ | $(4.24,5.66]$ | $(2.12,4.24]$ | $\leq 2.12$ |
+
+$\mathrm{NOCOnto}$ uses this scale because its denominator excludes leaf classes, making the active parent population structurally denser: in typical ontologies, non-leaf classes carry a higher average child count than the global per-class average measured by metrics with denominators that include all classes. These wider thresholds accommodate this systematically higher baseline without artificially inflating the defect score. Under the structural minimum $\rho = 1$, the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 2.12$, placing the minimum branching case within Score 5.
+
+#### Undefined case
+
+The metric $\rho$ reaches zero only when the ontology contains no named classes, that is, when the entire ontology consists exclusively of *owl:Thing*. In this situation $|C| = 0$, $|C^{\mathrm{thing}}| = 1$, and $|C^{\mathrm{leaf}}| = 0$. The numerator becomes $sub(C^{\mathrm{thing}}) = 0$ (since *owl:Thing* has no subclasses without named classes), and the denominator equals $1 - 0 = 1$, so $\rho = 0$. This gives a perfect branching‑free structure (Score 5). By convention we set $\rho = 0$ for $|C| = 0$, preventing any division‑by‑zero propagation.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that non-leaf classes carry more direct subclasses on average, reflecting a high branching factor that signals insufficient specialisation. Broad parent classes aggregate too many children without adequate intermediate abstraction levels. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{NOC}}$)
+
+$\mathrm{NOCOnto}$ is the arithmetic mean of subclasses count ($sub(C_i) + sub(C^{\mathrm{thing}})$) restricted to non-leaf classes, where every value is $\geq 1$ and there is no natural upper bound. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{NOC}}
+    = \arctan\!\left(\frac{\sigma_{RC}}{\mu_{RC}}\right),
+$$
+
+where $\sigma_{RC}$ and $\mu_{RC}$ are the standard deviation and mean of
+$sub(C_i) + sub(C^{\mathrm{thing}})$ computed exclusively over non-leaf classes, the same population as the denominator of $\rho$. Since every non-leaf class has at least one direct subclass, $\mu_{RC} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose non-leaf classes share the same relative distribution of child counts yield the
+same $\theta_{\mathrm{NOC}}$ regardless of absolute ontology size, correctly reflecting that the structural heterogeneity of branching is a relative property independent of scale. Leaf classes are excluded from the phase computation consistently with their exclusion from the denominator of $\rho$: including their zero counts would conflate the branching heterogeneity of active parent nodes with the structural absence of branching in leaf nodes, producing a phase that measures
+something different from the metric's intended target.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw branching intensity among non-leaf classes: the mean number of direct children per active parent node. A value of $\rho = 1$ (Score 5) indicates a perfectly linear hierarchy with no branching, every non-leaf class has exactly one direct subclass; values growing beyond 12 (Score 1) reveal that non-leaf classes aggregate an excessive number of direct children on average, reflecting insufficient specialization and a lack of intermediate abstraction. The phase $\theta_{\mathrm{NOC}}$ captures the relative heterogeneity of child counts across all non-leaf classes. A low $\theta_{\mathrm{NOC}}$ ($\theta_{\mathrm{NOC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that the high branching factor is uniformly distributed: all non-leaf classes carry a similarly excessive number of direct subclasses, indicating that insufficient specialisation is a pervasive design pattern throughout the ontology rather than the property of isolated nodes, a systemic flaw requiring global hierarchical restructuring to introduce the missing intermediate abstraction levels. A high $\theta_{\mathrm{NOC}}$ ($\theta_{\mathrm{NOC}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small set of hub classes with exceptionally many direct children while most non-leaf classes maintain a moderate and acceptable branching factor: the insufficient specialisation is confined to specific over-broad aggregator nodes that can be resolved by targeted class-splitting without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the branching problem is localized and amenable to surgical class-splitting heuristics on the identified hub nodes; a negative value signals that the defect is systemic and triggers a global specialization protocol to introduce intermediate abstraction levels across the non-leaf population. When $\rho = 0$ (the ontology contains no named classes), the pipeline registers an optimal state and no refactoring action is warranted.
+
 ### $Z_{PRO}$ -- Properties Richness
 
 #### Description
