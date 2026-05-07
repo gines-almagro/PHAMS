@@ -4,7 +4,48 @@
 
 ![Table of basic elements and their properties](../Images/BasicMetrics.PNG)
 
+## Derived Structural Metrics
 
+### $Z_{LCOM}$ -- Lack of Cohesion in Methods
+
+#### Description
+
+Measures the mean length and dispersion of all paths from leaf classes to *owl:Thing*, weighted by the number of paths rather than by the number of leaf classes, quantifying the average depth at which the ontology's leaf concepts are positioned across all possible inheritance routes to the root.
+
+#### Original Formula:
+
+$$
+\rho = \mathrm{LCOMOnto} = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|}\; \sum_{j=1}^{N_i} \mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)}{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i},
+$$
+
+where:
+
+* $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology, with $i = 1,\dots,|C^{\mathrm{leaf}}|$.
+* $path_j(C^{\mathrm{leaf}}_i)$ is the $j^{th}$ distinct path ($j = 1,\dots,N_i$) from leaf class $C^{\mathrm{leaf}}_i$ to *owl:Thing*.
+* $N_i$ is the total number of distinct paths originating from $C^{\mathrm{leaf}}_i$ and reaching *owl:Thing*.
+* $\mathrm{length}(path_j(C^{\mathrm{leaf}}_i))$ is the length of that path, measured as the number of edges.
+
+The numerator sums the length of every path, across all leaf classes; the denominator counts the total number of paths (not the number of leaf classes). Thus, each path contributes its own length to the average, so leaf classes with multiple routes have a proportionally greater influence on the metric. This distinguishes LCOMOnto from metrics like WMCOnto, which normalize by the number of leaves rather than the number of paths.
+
+
+
+\paragraph{Classification:}
+\textbf{Defect-oriented.} Higher values of $\rho$ indicate longer mean path lengths from leaf classes to \texttt{owl:Thing}, reflecting a deeper and less cohesive hierarchical structure.
+
+#### Phase selection ($\theta_{\mathrm{LCOM}}$):
+
+$\mathrm{LCOMOnto}$ is the arithmetic mean of the individual path lengths ($\mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)$) over all paths $j$, where each path is an independent observation regardless of which leaf class it originates from.
+This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule~1 (Section~\ref{subsec:selectionCriterion}), the \textbf{Coefficient of Variation} (Equation~\ref{eq:cv}) captures the orthogonal dimension. 
+
+#### Complex representation:
+
+$$
+  z_{\mathrm{LCOM}} = \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{LCOM}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{LCOM}}
+$$
 
 ### $Z_{PRO}$ -- Properties Richness
 
@@ -99,4 +140,47 @@ $$
   a = \rho \cdot \cos\theta_{\mathrm{CR}},
   \quad
   b = \rho \cdot \sin\theta_{\mathrm{CR}}
+$$
+
+### $Z_{AN}$ -- Annotation Richness
+
+#### Description:
+
+Measures the mean and dispersion of the number of annotation properties per class, quantifying the
+degree of human-readable documentation and metadata attached to the ontology's
+conceptual structure.
+
+#### Original Formula:
+
+$$
+\rho = \mathrm{ANOnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} ann(C_i)}
+        {|C|},
+$$
+
+where:
+
+* $C_i$ is the $i$-th named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $ann(C_i)$ is the number of annotation property assertions for the named class $C_i$ (e.g., *rdfs:label*, *rdfs:comment*, and other annotations).
+* $|C|$ is the total number of named classes.
+
+
+The numerator sums all annotation assertions across all named classes; the denominator is the number of named classes. This yields the average number of annotations per class, quantifying the richness of human-readable documentation and metadata attached to the classes. Higher values indicate more thoroughly documented classes.
+
+#### Classification:
+
+**Quality-oriented**. Higher values of $\rho$ indicate richer documentation. More annotation properties per class improve human understandability, facilitate reuse across communities, and support ontology maintenance over time.
+
+#### Phase selection ($\theta_{\mathrm{AN}}$):
+
+$\mathrm{ANOnto}$ is the arithmetic mean of the annotation count ($ann(C_i)$) per class, which is non-negative and has no natural upper bound. Applying Rule~1 (Section "Selection of the Phase Component"), the **Coefficient of Variation** captures the orthogonal dimension.
+
+#### Complex representation:
+
+$$
+  z_{\mathrm{AN}} = \rho \cdot e^{\,i\,\theta_{\mathrm{AN}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{AN}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{AN}}
 $$
