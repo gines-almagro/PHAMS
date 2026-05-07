@@ -29,15 +29,25 @@ The numerator sums the length of every path, across all leaf classes; the denomi
 
 Since every path from a leaf to *owl:Thing* traverses at least one edge (a direct child of *owl:Thing* has path length 1), the minimum value of $\rho$ is exactly 1, reached when all leaf classes are direct children of *owl:Thing*, a completely flat ontology with no intermediate classes. As the hierarchy deepens, path lengths increase and $\rho$ grows without bound. The effective domain is therefore $\rho \in [1, +\infty)$, with the structural minimum exactly reachable.
 
+#### Complex representation
+
+$$
+  z_{\mathrm{LCOM}} = \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{LCOM}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{LCOM}}
+$$
+
 #### Scaling Function
 
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
 before entering the scoring thresholds, obtained by multiplying the OQuaRE
-direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+direct-value boundaries $(8,6,4,2,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 |:-:|:-:|:-:|:-:|:-:|
-| $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
+| $> 5.66$ | $(4.24,5.66]$ | $(2.83,4.24]$ | $(1.41,2.83]$ | $\leq 1.41$ |
 
 Under the flattest possible ontology ($\rho = 1$), the equivalence value is
 $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly
@@ -88,15 +98,14 @@ $\geq 1$, the mean is always reliably above zero and the CV is well-defined
 whenever at least one path exists. Normalised variance is not used because path
 lengths have no natural upper bound, which is the condition required by Rule 3.
 
-#### Complex representation
+#### Interpretation
 
-$$
-  z_{\mathrm{LCOM}} = \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}},
-  \qquad
-  a = \rho \cdot \cos\theta_{\mathrm{LCOM}},
-  \quad
-  b = \rho \cdot \sin\theta_{\mathrm{LCOM}}
-$$
+The magnitude $\rho$ quantifies the raw lack of cohesion, the mean depth of all
+leaf-to-root inheritance paths. A value of $\rho = 1$ (Score 5) indicates a
+completely flat ontology where every leaf is a direct child of *owl:Thing*;
+values growing beyond 8 (Score 1) reveal a deeply stratified hierarchy where the
+average path traverses many intermediate abstraction levels. The phase $\theta_{\mathrm{LCOM}}$ captures the relative heterogeneity of path lengths across all leaf-to-root paths. A low $\theta_{\mathrm{LCOM}}$ ($\theta_{\mathrm{LCOM}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all paths contribute similarly to the mean depth: the hierarchy is uniformly over-extended across all its branches, with no specific region responsible for the high mean, a pervasive architectural property that requires a global flattening of the inheritance structure to resolve. A high $\theta_{\mathrm{LCOM}}$ ($\theta_{\mathrm{LCOM}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean is driven by a small set of exceptionally long paths, specific deep inheritance chains, while most leaf-to-root paths are short and the majority of leaf classes reside at shallow levels: the cohesion defect is confined to identifiable deep branches and can be resolved by targeted refactoring of those specific inheritance chains without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the depth problem is localised and amenable to surgical intervention; a negative value signals systemic over-extension and triggers a global hierarchy-flattening protocol. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no
+refactoring action is warranted.
 
 ### $Z_{PRO}$ -- Properties Richness
 
