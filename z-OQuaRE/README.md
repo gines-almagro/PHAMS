@@ -55,12 +55,6 @@ within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$
 if $\theta < 45°$, correctly reflecting that a uniformly deep hierarchy carries
 greater systemic debt than the same mean depth concentrated in a few deep branches.
 
-#### Classification
-
-**Defect-oriented**. Higher values of $\rho$ indicate longer mean path lengths from leaf classes to \texttt{owl:Thing}, reflecting a deeper and less cohesive hierarchical structure. In the complex representation,
-$a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$
-is the *Localised Debt*.
-
 #### Undefined case
 
 The denominator vanishes when no paths from leaf classes to *owl:Thing* exist, which occurs only in degenerate ontologies containing solely *owl:Thing* with no subclasses.Both numerator and denominator are simultaneously zero,
@@ -80,10 +74,16 @@ correctly reflecting the absence of any cohesion defect to penalise. Automated
 pipelines should implement this guard explicitly to prevent division-by-zero
 propagation.
 
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate longer mean path lengths from leaf classes to \texttt{owl:Thing}, reflecting a deeper and less cohesive hierarchical structure. In the complex representation,
+$a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$
+is the *Localised Debt*.
+
 #### Phase selection ($\theta_{\mathrm{LCOM}}$)
 
 $\mathrm{LCOMOnto}$ is the arithmetic mean of the individual path lengths ($\mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$) over all paths $j$, where each path is an independent observation regardless of which leaf class it originates from.
-This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule 1 (Section *Selection of the Phase Component*), the **Coefficient of Variation** captures the orthogonal dimension:
+This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
 
 $$
   \theta_{\mathrm{LCOM}}
@@ -106,6 +106,94 @@ completely flat ontology where every leaf is a direct child of *owl:Thing*;
 values growing beyond 8 (Score 1) reveal a deeply stratified hierarchy where the
 average path traverses many intermediate abstraction levels. The phase $\theta_{\mathrm{LCOM}}$ captures the relative heterogeneity of path lengths across all leaf-to-root paths. A low $\theta_{\mathrm{LCOM}}$ ($\theta_{\mathrm{LCOM}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all paths contribute similarly to the mean depth: the hierarchy is uniformly over-extended across all its branches, with no specific region responsible for the high mean, a pervasive architectural property that requires a global flattening of the inheritance structure to resolve. A high $\theta_{\mathrm{LCOM}}$ ($\theta_{\mathrm{LCOM}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean is driven by a small set of exceptionally long paths, specific deep inheritance chains, while most leaf-to-root paths are short and the majority of leaf classes reside at shallow levels: the cohesion defect is confined to identifiable deep branches and can be resolved by targeted refactoring of those specific inheritance chains without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the depth problem is localised and amenable to surgical intervention; a negative value signals systemic over-extension and triggers a global hierarchy-flattening protocol. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no
 refactoring action is warranted.
+
+### $Z_{DIT}$ -- Depth of Inheritance Tree
+
+#### Description
+
+Measures the length of the longest path from any leaf class to *owl:Thing*, capturing the maximum depth reached by the inheritance hierarchy and the degree to which that maximum is representative of the overall depth distribution across all leaf classes.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{DITOnto}
+ = \max_{i=1}^{|C^{\mathrm{leaf}}|}\; max\_path(C^{\mathrm{leaf}}_i),
+$$
+
+where:
+
+* $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology.
+* $|C^{\mathrm{leaf}}|$ is the total number of named leaf classes.
+* $max\_path(C^{\mathrm{leaf}}_i)$ is the number of edges of the longest path from.
+* $C^{\mathrm{leaf}}_i$ to *owl:Thing*.
+
+For a leaf class with multiple distinct paths (due to multiple inheritance), $max\_path(C^{\mathrm{leaf}}_i)$ selects only the longest one per leaf. The metric then takes the global maximum over all leaf classes.  
+The structural minimum is $\mathrm{DITOnto} = 1$, which occurs exactly when every leaf class is a direct child of *owl:Thing* (a completely flat hierarchy). As the hierarchy deepens, $\rho$ value increases without bound, so the effective domain is $[1,\,+\infty)$.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{DIT}} = \rho \cdot e^{\,i\,\theta_{\mathrm{DIT}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{DIT}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{DIT}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+|:-:|:-:|:-:|:-:|:-:|
+| $> 5.66$ | $(4.24,5.66]$ | $(2.83,4.24]$ | $(1.41,2.83]$ | $\leq 1.41$ |
+
+Under the flattest possible ontology ($\rho = 1$), the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$ if $\theta < 45°$, correctly reflecting that a uniformly deep hierarchy carries greater systemic debt than the same maximum depth confined to a single branch.
+
+#### Undefined case
+
+The maximum is undefined when no leaf classes exist, which occurs only in degenerate ontologies containing solely *owl:Thing* with no subclasses.
+By convention:
+
+$$
+  z_{\mathrm{DIT}} =
+  \begin{cases}
+    0 & \text{if } |C_{\mathrm{leaf}}| = 0,\\[6pt]
+    \rho \cdot e^{\,i\,\theta_{\mathrm{DIT}}} & \text{otherwise.}
+  \end{cases}
+$$
+
+Entering $a = 0$ into the scaling function yields Score 5 ($0 \leq 1.41$),
+correctly reflecting the absence of any inheritance depth to penalise. Automated
+pipelines should implement this guard explicitly to prevent undefined-maximum
+propagation.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate a deeper maximum inheritance path, reflecting over-engineering of the hierarchy beyond what is necessary for adequate expressivity. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{DIT}}$)
+
+$\mathrm{DITOnto}$ is not an arithmetic mean but a maximum, so neither Rule 1 (which requires a well-defined population mean) nor Rule 2 nor 3 (which apply to categorical distributions) are appropriate. The orthogonal dimension for a maximum statistic is the *dispersion of the underlying depth distribution relative to that maximum*: how far the typical leaf depth is from the worst-case depth $\rho$. The distribution $\{D_i\}$ of maximum path lengths per leaf class is bounded above by $\rho$ itself and below by 1 (the minimum possible depth), both bounds being structurally determined. Absolute variation is semantically meaningful: the difference between a leaf at depth 1 and one at depth $\rho$ is not equivalent in relative terms across ontologies of different depth. Rule 4 from Section *Selection of the Phase Component* therefore applies:
+
+$$
+  \theta_{\mathrm{DIT}}
+    = \frac{\pi}{2} \cdot \frac{\sigma_D}{\sigma_{\max}},
+$$
+
+where $\sigma_D$ is the standard deviation of $\{D_i\}$, the maximum path length per leaf class, over all leaf classes, and $\sigma_{\max}$ is the maximum attainable dispersion for a variable bounded in $[1,\,\rho]$, reached in the bimodal extreme where half the leaf classes have depth 1 and the remaining half have depth $\rho$:
+
+$$
+  \sigma_{\max} = \frac{\rho - 1}{2}.
+$$
+
+When $\rho = 1$ (flat ontology), $\sigma_{\max} = 0$ and $\sigma_D = 0$ simultaneously, all leaves are at depth 1, so the ratio is the indeterminate form $0/0$; by convention $\theta_{\mathrm{DIT}} = 0$ is assigned, reflecting the absence of any depth variation and the fully systemic (but minimal) nature of the defect. This normalisation ensures that $\theta_{\mathrm{DIT}}$ measures the relative concentration of depth across the hierarchy independently of the absolute maximum depth $\rho$: two ontologies where the deepest branch reaches depth 4 and 8 respectively, but where in both cases half the leaves are at minimum depth and half at maximum depth, receive the same $\theta = \pi/2$
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the worst-case depth of the inheritance hierarchy: the maximum number of edges from any leaf class to *owl:Thing*. A value of $\rho = 1$ (Score 5) indicates a completely flat ontology; values growing beyond 8 (Score 1) reveal a hierarchy with at least one branch that is excessively deep, indicating potential over-engineering. The phase $\theta_{\mathrm{DIT}}$ captures how representative this maximum depth is of the overall depth distribution across all leaf classes. A low $\theta_{\mathrm{DIT}}$ ($\theta_{\mathrm{DIT}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that virtually all leaf classes approach the maximum depth: the hierarchy is uniformly deep across all branches, making the over-engineering a pervasive architectural property that requires a global flattening of the inheritance structure to resolve, no single branch is the identifiable culprit. A high $\theta_{\mathrm{DIT}}$ ($\theta_{\mathrm{DIT}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the maximum depth is produced by one or a handful of anomalously deep branches while the majority of leaf classes reside at much shallower levels: the over-engineering is confined to specific inheritance silos that can be resolved by targeted pruning of those branches without restructuring the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the depth problem is localised and amenable to surgical intervention; a negative value signals that the maximum depth is systemic across all branches and triggers a global hierarchy-flattening protocol. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no refactoring action is warranted.
 
 ### $Z_{PRO}$ -- Properties Richness
 
