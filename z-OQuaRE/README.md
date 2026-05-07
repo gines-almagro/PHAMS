@@ -61,8 +61,7 @@ $$
   z_{\mathrm{LCOM}} =
   \begin{cases}
     0 & \text{if } \displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i = 0,\\\\
-
-    \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}} & \text{otherwise.}
+    \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}} & \text{otherwise}
   \end{cases}
 $$
 
