@@ -147,7 +147,7 @@ before entering the scoring thresholds, obtained by multiplying the OQuaRE
 direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
-|:-:|:-:|:-:|:-:|:-:|
+| :-: | :-: | :-: | :-: | :-: |
 | $> 5.66$ | $(4.24,5.66]$ | $(2.83,4.24]$ | $(1.41,2.83]$ | $\leq 1.41$ |
 
 Under the flattest possible ontology ($\rho = 1$), the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$ if $\theta < 45°$, correctly reflecting that a uniformly deep hierarchy carries greater systemic debt than the same maximum depth confined to a single branch.
@@ -160,7 +160,7 @@ By convention:
 $$
   z_{\mathrm{DIT}} =
   \begin{cases}
-    0 & \text{if } |C_{\mathrm{leaf}}| = 0,\\[6pt]
+    0 & \text{if } |C_{\mathrm{leaf}}| = 0,\\\\
     \rho \cdot e^{\,i\,\theta_{\mathrm{DIT}}} & \text{otherwise.}
   \end{cases}
 $$
@@ -176,7 +176,7 @@ propagation.
 
 #### Phase selection ($\theta_{\mathrm{DIT}}$)
 
-$\mathrm{DITOnto}$ is not an arithmetic mean but a maximum, so neither Rule 1 (which requires a well-defined population mean) nor Rule 2 nor 3 (which apply to categorical distributions) are appropriate. The orthogonal dimension for a maximum statistic is the *dispersion of the underlying depth distribution relative to that maximum*: how far the typical leaf depth is from the worst-case depth $\rho$. The distribution $\{D_i\}$ of maximum path lengths per leaf class is bounded above by $\rho$ itself and below by 1 (the minimum possible depth), both bounds being structurally determined. Absolute variation is semantically meaningful: the difference between a leaf at depth 1 and one at depth $\rho$ is not equivalent in relative terms across ontologies of different depth. Rule 4 from Section *Selection of the Phase Component* therefore applies:
+$\mathrm{DITOnto}$ is not an arithmetic mean but a maximum, so neither Rule 1 (which requires a well-defined population mean) nor Rule 2 nor 3 (which apply to categorical distributions) are appropriate. The orthogonal dimension for a maximum statistic is the **dispersion of the underlying depth distribution relative to that maximum**: how far the typical leaf depth is from the worst-case depth $\rho$. The distribution $\{D_i\}$ of maximum path lengths per leaf class is bounded above by $\rho$ itself and below by 1 (the minimum possible depth), both bounds being structurally determined. Absolute variation is semantically meaningful: the difference between a leaf at depth 1 and one at depth $\rho$ is not equivalent in relative terms across ontologies of different depth. Rule 4, from Section *Selection of the Phase Component*, therefore applies:
 
 $$
   \theta_{\mathrm{DIT}}
@@ -194,6 +194,84 @@ When $\rho = 1$ (flat ontology), $\sigma_{\max} = 0$ and $\sigma_D = 0$ simultan
 #### Interpretation
 
 The magnitude $\rho$ quantifies the worst-case depth of the inheritance hierarchy: the maximum number of edges from any leaf class to *owl:Thing*. A value of $\rho = 1$ (Score 5) indicates a completely flat ontology; values growing beyond 8 (Score 1) reveal a hierarchy with at least one branch that is excessively deep, indicating potential over-engineering. The phase $\theta_{\mathrm{DIT}}$ captures how representative this maximum depth is of the overall depth distribution across all leaf classes. A low $\theta_{\mathrm{DIT}}$ ($\theta_{\mathrm{DIT}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that virtually all leaf classes approach the maximum depth: the hierarchy is uniformly deep across all branches, making the over-engineering a pervasive architectural property that requires a global flattening of the inheritance structure to resolve, no single branch is the identifiable culprit. A high $\theta_{\mathrm{DIT}}$ ($\theta_{\mathrm{DIT}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the maximum depth is produced by one or a handful of anomalously deep branches while the majority of leaf classes reside at much shallower levels: the over-engineering is confined to specific inheritance silos that can be resolved by targeted pruning of those branches without restructuring the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the depth problem is localised and amenable to surgical intervention; a negative value signals that the maximum depth is systemic across all branches and triggers a global hierarchy-flattening protocol. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no refactoring action is warranted.
+
+### $Z_{NAC}$ -- Number of Ancestor Classes
+
+#### Description
+
+Measures the mean and dispersion of the number of direct superclasses per leaf class, quantifying the average degree of multiple inheritance among the terminal nodes of the ontology hierarchy.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{NACOnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} sup(C^{\mathrm{leaf}}_i)}
+        {|C^{\mathrm{leaf}}|},
+$$
+
+where:
+
+* $C^{\mathrm{leaf}}_i$ is the $i^th$ leaf class in the ontology.
+* $|C^{\mathrm{leaf}}|$ is the total number of named leaf classes.
+* $sup(C^{\mathrm{leaf}}_i)$ is the number of direct superclasses of leaf class $C^{\mathrm{leaf}}_i$.
+
+Note that $\mathrm{NACOnto}$ counts only *direct* superclasses of leaf classes, the immediate parents in the OWL hierarchy, not the full set of transitive ancestors. Under pure single inheritance every leaf class has exactly one direct superclass, yielding $\rho = 1$, the structural minimum. Under multiple inheritance, leaf classes accumulate more than one direct parent, increasing $\rho$ above 1. The effective domain is $\rho \in [1,\,+\infty)$, with the structural minimum exactly reachable.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{NAC}} = \rho \cdot e^{\,i\,\theta_{\mathrm{NAC}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{NAC}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{NAC}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 5.66$ | $(4.24,5.66]$ | $(2.83,4.24]$ | $(1.41,2.83]$ | $\leq 1.41$ |
+
+Under pure single inheritance ($\rho = 1$), the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$ if $\theta < 45°$, correctly reflecting that uniformly distributed two-parent inheritance across all leaf classes constitutes greater systemic debt than the same mean concentrated in a subset of leaves.
+
+#### Undefined case
+
+The denominator vanishes when no leaf classes exist, which occurs only in degenerate ontologies containing solely *owl:Thing* with no subclasses. Both numerator and denominator are simultaneously zero, producing the indeterminate form $0/0$. Semantically, the absence of any leaf class means no multiple inheritance at the leaf level to measure. By convention:
+
+$$
+  z_{\mathrm{NAC}} =
+  \begin{cases}
+    0 & \text{if } \displaystyle\sum_{i}|C_{\mathrm{leaf},i}| = 0,\\\\
+    \rho \cdot e^{\,i\,\theta_{\mathrm{NAC}}} & \text{otherwise.}
+  \end{cases}
+$$
+
+Entering $a = 0$ into the scaling function yields Score 5 ($0 \leq 1.41$), correctly reflecting the absence of any multiple-inheritance defect at the leaf level. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
+
+####  Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that leaf classes carry more direct superclasses on average, reflecting heavier reliance on multiple inheritance at the terminal level of the hierarchy, which reduces maintainability and increases reasoner complexity. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{NAC}}$)
+
+$\mathrm{NACOnto}$ is the arithmetic mean of the direct superclass count ($sup(C^{\mathrm{leaf}}_i)$) per leaf class. This distribution is strictly positive (every leaf class has at least one direct superclass), non-negative, and has no natural upper bound. Applying Rule 1, from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{NAC}}
+    = \arctan\!\left(\frac{\sigma_{\mathrm{sup}}}{\mu_{\mathrm{sup}}}\right),
+$$
+
+where $\sigma_{\mathrm{sup}}$ and $\mu_{\mathrm{sup}}$ are the standard deviation and mean of the direct superclass count over all leaf classes. Since every leaf class has at least one direct superclass, $\mu_{\mathrm{sup}} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose leaf classes share the same relative distribution of parent counts yield the same $\theta_{\mathrm{NAC}}$ regardless of absolute ontology size, correctly reflecting that the structural balance of multiple inheritance at the leaf level is a relative property independent of scale. Normalised variance is not used because $sup(C^{\mathrm{leaf}}_i)$ has no natural
+upper bound, which is the condition required by Rule 4.
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw intensity of multiple inheritance at the leaf level: the mean number of direct superclasses per leaf class. A value of $\rho = 1$ (Score 5) indicates that every leaf class inherits from exactly one parent, the ideal single-inheritance case at the terminal level; values growing beyond 8 (Score 1) reveal that the average leaf class is embedded in a dense multiple-inheritance web, significantly increasing reasoning complexity and reducing the maintainability of the hierarchy at its most sensitive structural frontier. The phase $\theta_{\mathrm{NAC}}$ captures the relative heterogeneity of parent counts across all leaf classes. A low $\theta_{\mathrm{NAC}}$ ($\theta_{\mathrm{NAC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that multiple inheritance is uniformly distributed across all leaf classes: every leaf contributes similarly to the high mean parent count, indicating a pervasive and standardised modelling pattern in which multiple inheritance has been adopted as a global design convention rather than as a targeted exception, a deeply embedded architectural flaw that requires a global redesign of the leaf-level inheritance structure. A high $\theta_{\mathrm{NAC}}$ ($\theta \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small subset of leaf classes with many direct parents while the majority of leaves retain single-parent inheritance: the multiple-inheritance overuse is confined to specific terminal nodes or isolated sub-hierarchies and can be resolved by targeted refactoring of those leaf classes without triggering a global schema redesign. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the multiple-inheritance problem is localised and amenable to surgical intervention; a negative value signals that the defect is systemic and triggers a global inheritance-restructuring protocol targeting the leaf population. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no
+refactoring action is warranted.
 
 ### $Z_{PRO}$ -- Properties Richness
 
