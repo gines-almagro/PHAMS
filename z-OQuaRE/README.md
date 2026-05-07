@@ -27,6 +27,8 @@ where:
 
 The numerator sums the length of every path, across all leaf classes; the denominator counts the total number of paths (not the number of leaf classes). Thus, each path contributes its own length to the average, so leaf classes with multiple routes have a proportionally greater influence on the metric. This distinguishes LCOMOnto from metrics like WMCOnto, which normalize by the number of leaves rather than the number of paths.
 
+Since every path from a leaf to *owl:Thing* traverses at least one edge (a direct child of *owl:Thing* has path length 1), the minimum value of $\rho$ is exactly 1, reached when all leaf classes are direct children of *owl:Thing*, a completely flat ontology with no intermediate classes. As the hierarchy deepens, path lengths increase and $\rho$ grows without bound. The effective domain is therefore $\rho \in [1,\, +\infty)$, with the structural minimum exactly reachable.
+
 #### Scaling Function
 
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
@@ -37,18 +39,19 @@ direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 |:-:|:-:|:-:|:-:|:-:|
 | $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
 
+Under the flattest possible ontology ($\rho = 1$), the equivalence value is
+$1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly
+within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$
+if $\theta < 45°$, correctly reflecting that a uniformly deep hierarchy carries
+greater systemic debt than the same mean depth concentrated in a few deep branches.
+
 #### Classification
 
 **Defect-oriented**. Higher values of $\rho$ indicate longer mean path lengths from leaf classes to \texttt{owl:Thing}, reflecting a deeper and less cohesive hierarchical structure. In the complex representation,
 $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$
 is the *Localised Debt*.
 
-#### Phase selection ($\theta_{\mathrm{LCOM}}$)
-
-$\mathrm{LCOMOnto}$ is the arithmetic mean of the individual path lengths ($\mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)$) over all paths $j$, where each path is an independent observation regardless of which leaf class it originates from.
-This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule 1 (Section Selection of the Phase Component), the \textbf{Coefficient of Variation} (Equation~\ref{eq:cv}) captures the orthogonal dimension.
-
-#### Undefined case ($\sum \mathrm{path}(|C_{\mathrm{leaf}}|_i) = 0$)
+#### Undefined case
 
 The denominator vanishes when no paths from leaf classes to *owl:Thing* exist, which occurs only in degenerate ontologies containing solely *owl:Thing* with no subclasses.Both numerator and denominator are simultaneously zero,
 producing the indeterminate form $0/0$. Semantically, the absence of any leaf
@@ -57,8 +60,8 @@ class means no lack of cohesion to measure. By convention:
 $$
   z_{\mathrm{LCOM}} =
   \begin{cases}
-    0 & \text{if } \displaystyle\sum_{i}\mathrm{path}(|C_{\mathrm{leaf}}|_i) = 0,\\\\
-    [6pt]
+    0 & \text{if } \displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i = 0,\\\\
+
     \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}} & \text{otherwise.}
   \end{cases}
 $$
@@ -67,6 +70,24 @@ Entering $a = 0$ into the scaling function yields Score~5 ($0 \leq 1.41$),
 correctly reflecting the absence of any cohesion defect to penalise. Automated
 pipelines should implement this guard explicitly to prevent division-by-zero
 propagation.
+
+#### Phase selection ($\theta_{\mathrm{LCOM}}$)
+
+$\mathrm{LCOMOnto}$ is the arithmetic mean of the individual path lengths ($\mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$) over all paths $j$, where each path is an independent observation regardless of which leaf class it originates from.
+This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule 1 (Section *Selection of the Phase Component*), the **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{LCOM}}
+    = \arctan\!\left(\frac{\sigma_{\mathrm{path}}}{\mu_{\mathrm{path}}}\right),
+$$
+
+where $\sigma_{\mathrm{path}}$ and $\mu_{\mathrm{path}}$ are the standard
+deviation and mean of $\mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$ over all leaf-to-*owl:Thing* paths. The CV is scale-invariant: two ontologies whose
+paths share the same relative distribution of lengths yield the same $\theta$
+regardless of absolute ontology size or mean depth. Since all path lengths are
+$\geq 1$, the mean is always reliably above zero and the CV is well-defined
+whenever at least one path exists. Normalised variance is not used because path
+lengths have no natural upper bound, which is the condition required by Rule 3.
 
 #### Complex representation
 
