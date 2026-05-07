@@ -27,7 +27,7 @@ where:
 
 The numerator sums the length of every path, across all leaf classes; the denominator counts the total number of paths (not the number of leaf classes). Thus, each path contributes its own length to the average, so leaf classes with multiple routes have a proportionally greater influence on the metric. This distinguishes LCOMOnto from metrics like WMCOnto, which normalize by the number of leaves rather than the number of paths.
 
-Since every path from a leaf to *owl:Thing* traverses at least one edge (a direct child of *owl:Thing* has path length 1), the minimum value of $\rho$ is exactly 1, reached when all leaf classes are direct children of *owl:Thing*, a completely flat ontology with no intermediate classes. As the hierarchy deepens, path lengths increase and $\rho$ grows without bound. The effective domain is therefore $\rho \in [1,\, +\infty)$, with the structural minimum exactly reachable.
+Since every path from a leaf to *owl:Thing* traverses at least one edge (a direct child of *owl:Thing* has path length 1), the minimum value of $\rho$ is exactly 1, reached when all leaf classes are direct children of *owl:Thing*, a completely flat ontology with no intermediate classes. As the hierarchy deepens, path lengths increase and $\rho$ grows without bound. The effective domain is therefore $\rho \in [1, +\infty)$, with the structural minimum exactly reachable.
 
 #### Scaling Function
 
