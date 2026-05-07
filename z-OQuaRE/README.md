@@ -12,7 +12,7 @@
 
 Measures the mean length and dispersion of all paths from leaf classes to *owl:Thing*, weighted by the number of paths rather than by the number of leaf classes, quantifying the average depth at which the ontology's leaf concepts are positioned across all possible inheritance routes to the root.
 
-#### Original Formula:
+#### Original Formula
 
 $$
 \rho = \mathrm{LCOMOnto} = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|}\; \sum_{j=1}^{N_i} \mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)}{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i},
@@ -27,34 +27,47 @@ where:
 
 The numerator sums the length of every path, across all leaf classes; the denominator counts the total number of paths (not the number of leaf classes). Thus, each path contributes its own length to the average, so leaf classes with multiple routes have a proportionally greater influence on the metric. This distinguishes LCOMOnto from metrics like WMCOnto, which normalize by the number of leaves rather than the number of paths.
 
-\paragraph{Scaling Function ($\rho \cdot \cos(\frac{\pi}{4})$):}
+#### Scaling Function
 
-\noindent
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
 before entering the scoring thresholds, obtained by multiplying the OQuaRE
 direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 
-\begin{center}
-\begin{tabular}{ccccc}
-\toprule
-\textbf{Score 1} & \textbf{Score 2} & \textbf{Score 3}
-  & \textbf{Score 4} & \textbf{Score 5} \\
-\midrule
-$> 5.66$ & $(4.24,\,5.66]$ & $(2.83,\,4.24]$ & $(1.41,\,2.83]$ & $\leq 1.41$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+|:-:|:-:|:-:|:-:|:-:|
+| $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
 
+#### Classification
 
-\paragraph{Classification:}
-\textbf{Defect-oriented.} Higher values of $\rho$ indicate longer mean path lengths from leaf classes to \texttt{owl:Thing}, reflecting a deeper and less cohesive hierarchical structure.
+**Defect-oriented**. Higher values of $\rho$ indicate longer mean path lengths from leaf classes to \texttt{owl:Thing}, reflecting a deeper and less cohesive hierarchical structure. In the complex representation,
+$a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$
+is the *Localised Debt*.
 
-#### Phase selection ($\theta_{\mathrm{LCOM}}$):
+#### Phase selection ($\theta_{\mathrm{LCOM}}$)
 
 $\mathrm{LCOMOnto}$ is the arithmetic mean of the individual path lengths ($\mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)$) over all paths $j$, where each path is an independent observation regardless of which leaf class it originates from.
-This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule~1 (Section~\ref{subsec:selectionCriterion}), the \textbf{Coefficient of Variation} (Equation~\ref{eq:cv}) captures the orthogonal dimension. 
+This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule 1 (Section Selection of the Phase Component), the \textbf{Coefficient of Variation} (Equation~\ref{eq:cv}) captures the orthogonal dimension.
 
-#### Complex representation:
+#### Undefined case ($\sum \mathrm{path}(|C_{\mathrm{leaf}}|_i) = 0$)
+
+The denominator vanishes when no paths from leaf classes to *owl:Thing* exist, which occurs only in degenerate ontologies containing solely *owl:Thing* with no subclasses.Both numerator and denominator are simultaneously zero,
+producing the indeterminate form $0/0$. Semantically, the absence of any leaf
+class means no lack of cohesion to measure. By convention:
+
+$$
+  z_{\mathrm{LCOM}} =
+  \begin{cases}
+    0 & \text{if } \displaystyle\sum_{i}\mathrm{path}(|C_{\mathrm{leaf}}|_i) = 0,\\[6pt]
+    \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}} & \text{otherwise.}
+  \end{cases}
+$$
+
+Entering $a = 0$ into the scaling function yields Score~5 ($0 \leq 1.41$),
+correctly reflecting the absence of any cohesion defect to penalise. Automated
+pipelines should implement this guard explicitly to prevent division-by-zero
+propagation.
+
+#### Complex representation
 
 $$
   z_{\mathrm{LCOM}} = \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}},
