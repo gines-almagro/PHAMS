@@ -57,7 +57,8 @@ class means no lack of cohesion to measure. By convention:
 $$
   z_{\mathrm{LCOM}} =
   \begin{cases}
-    0 & \text{if } \displaystyle\sum_{i}\mathrm{path}(|C_{\mathrm{leaf}}|_i) = 0,\\[6pt]
+    0 & \text{if } \displaystyle\sum_{i}\mathrm{path}(|C_{\mathrm{leaf}}|_i) = 0,\\\\
+    [6pt]
     \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}} & \text{otherwise.}
   \end{cases}
 $$
