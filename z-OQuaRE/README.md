@@ -15,7 +15,7 @@ Measures the mean length and dispersion of all paths from leaf classes to *owl:T
 #### Original Formula:
 
 $$
-\rho = \mathrm{LCOMOnto} = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|}\; \sum_{j=1}^{N_i} \mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)}{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i},
+\rho = \mathrm{LCOMOnto} = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|}\; \sum_{j=1}^{N_i} \mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)}{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i},
 $$
 
 where:
@@ -27,6 +27,23 @@ where:
 
 The numerator sums the length of every path, across all leaf classes; the denominator counts the total number of paths (not the number of leaf classes). Thus, each path contributes its own length to the average, so leaf classes with multiple routes have a proportionally greater influence on the metric. This distinguishes LCOMOnto from metrics like WMCOnto, which normalize by the number of leaves rather than the number of paths.
 
+\paragraph{Scaling Function ($\rho \cdot \cos(\frac{\pi}{4})$):}
+
+\noindent
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Score 1} & \textbf{Score 2} & \textbf{Score 3}
+  & \textbf{Score 4} & \textbf{Score 5} \\
+\midrule
+$> 5.66$ & $(4.24,\,5.66]$ & $(2.83,\,4.24]$ & $(1.41,\,2.83]$ & $\leq 1.41$ \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 
 \paragraph{Classification:}
