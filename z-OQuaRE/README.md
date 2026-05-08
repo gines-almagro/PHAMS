@@ -87,10 +87,10 @@ This distribution is strictly positive (every path has length $\geq 1$), non-neg
 
 $$
   \theta_{\mathrm{LCOM}}
-    = \arctan\!\left(\frac{\sigma_{\mathrm{path}}}{\mu_{\mathrm{path}}}\right),
+    = \arctan\!\left(\frac{\sigma_{\mathrm{path(C)}}}{\mu_{\mathrm{path(C)}}}\right),
 $$
 
-where $\sigma_{\mathrm{path}}$ and $\mu_{\mathrm{path}}$ are the standard
+where $\sigma_{\mathrm{path(C)}}$ and $\mu_{\mathrm{path(C)}}$ are the standard
 deviation and mean of $\mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$ over all leaf-to-*owl:Thing* paths. The CV is scale-invariant: two ontologies whose
 paths share the same relative distribution of lengths yield the same $\theta$
 regardless of absolute ontology size or mean depth. Since all path lengths are
@@ -263,10 +263,10 @@ $\mathrm{NACOnto}$ is the arithmetic mean of the direct superclass count ($sup(C
 
 $$
   \theta_{\mathrm{NAC}}
-    = \arctan\!\left(\frac{\sigma_{\mathrm{sup}}}{\mu_{\mathrm{sup}}}\right),
+    = \arctan\left(\frac{\sigma_{\mathrm{sup(C^leaf)}}}{\mu_{\mathrm{sup(C^leaf)}}}\right),
 $$
 
-where $\sigma_{\mathrm{sup}}$ and $\mu_{\mathrm{sup}}$ are the standard deviation and mean of the direct superclass count over all leaf classes. Since every leaf class has at least one direct superclass, $\mu_{\mathrm{sup}} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose leaf classes share the same relative distribution of parent counts yield the same $\theta_{\mathrm{NAC}}$ regardless of absolute ontology size, correctly reflecting that the structural balance of multiple inheritance at the leaf level is a relative property independent of scale. Normalised variance is not used because $sup(C^{\mathrm{leaf}}_i)$ has no natural
+where $\sigma_{\mathrm{sup(C^leaf)}}$ and $\mu_{\mathrm{sup(C^leaf)}}$ are the standard deviation and mean of the direct superclass count over all leaf classes. Since every leaf class has at least one direct superclass, $\mu_{\mathrm{sup(C^leaf)}} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose leaf classes share the same relative distribution of parent counts yield the same $\theta_{\mathrm{NAC}}$ regardless of absolute ontology size, correctly reflecting that the structural balance of multiple inheritance at the leaf level is a relative property independent of scale. Normalised variance is not used because $sup(C^{\mathrm{leaf}}_i)$ has no natural
 upper bound, which is the condition required by Rule 4.
 #### Interpretation
 
@@ -333,10 +333,10 @@ $\mathrm{NOCOnto}$ is the arithmetic mean of subclasses count ($sub(C_i) + sub(C
 
 $$
   \theta_{\mathrm{NOC}}
-    = \arctan\!\left(\frac{\sigma_{RC}}{\mu_{RC}}\right),
+    = \arctan\!\left(\frac{\sigma_{sub(C)}}{\mu_{sub(C)}}\right),
 $$
 
-where $\sigma_{RC}$ and $\mu_{RC}$ are the standard deviation and mean of
+where $\sigma_{sub(C)}$ and $\mu_{sub(C)}$ are the standard deviation and mean of
 $sub(C_i) + sub(C^{\mathrm{thing}})$ computed exclusively over non-leaf classes, the same population as the denominator of $\rho$. Since every non-leaf class has at least one direct subclass, $\mu_{RC} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose non-leaf classes share the same relative distribution of child counts yield the
 same $\theta_{\mathrm{NOC}}$ regardless of absolute ontology size, correctly reflecting that the structural heterogeneity of branching is a relative property independent of scale. Leaf classes are excluded from the phase computation consistently with their exclusion from the denominator of $\rho$: including their zero counts would conflate the branching heterogeneity of active parent nodes with the structural absence of branching in leaf nodes, producing a phase that measures
 something different from the metric's intended target.
@@ -344,6 +344,83 @@ something different from the metric's intended target.
 #### Interpretation
 
 The magnitude $\rho$ quantifies the raw branching intensity among non-leaf classes: the mean number of direct children per active parent node. A value of $\rho = 1$ (Score 5) indicates a perfectly linear hierarchy with no branching, every non-leaf class has exactly one direct subclass; values growing beyond 12 (Score 1) reveal that non-leaf classes aggregate an excessive number of direct children on average, reflecting insufficient specialization and a lack of intermediate abstraction. The phase $\theta_{\mathrm{NOC}}$ captures the relative heterogeneity of child counts across all non-leaf classes. A low $\theta_{\mathrm{NOC}}$ ($\theta_{\mathrm{NOC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that the high branching factor is uniformly distributed: all non-leaf classes carry a similarly excessive number of direct subclasses, indicating that insufficient specialisation is a pervasive design pattern throughout the ontology rather than the property of isolated nodes, a systemic flaw requiring global hierarchical restructuring to introduce the missing intermediate abstraction levels. A high $\theta_{\mathrm{NOC}}$ ($\theta_{\mathrm{NOC}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small set of hub classes with exceptionally many direct children while most non-leaf classes maintain a moderate and acceptable branching factor: the insufficient specialisation is confined to specific over-broad aggregator nodes that can be resolved by targeted class-splitting without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the branching problem is localized and amenable to surgical class-splitting heuristics on the identified hub nodes; a negative value signals that the defect is systemic and triggers a global specialization protocol to introduce intermediate abstraction levels across the non-leaf population. When $\rho = 0$ (the ontology contains no named classes), the pipeline registers an optimal state and no refactoring action is warranted.
+
+### $Z_{TM}$ -- Tangledness
+
+#### Description
+
+Measures the proportion and dispersion of non-*owl:Thing* classes that exhibit multiple inheritance, classes with more than one direct superclass, relative to the total non-*owl:Thing* class population, quantifying the overall prevalence of tangledness in the ontology.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{TMOnto}
+ = \frac{|C^{DP}|}{|C|},
+$$
+
+where:
+
+* $|C^{DP}|$ is the total number of named classes with more than one direct superclass (i.e., the cardinality of the set of $C^{DP}_i$ elements).
+* $|C|$ is the total number of named classes in the ontology, excluding *owl:Thing*.
+
+Since **owl:Thing* has no superclass, it can never exhibit multiple inheritance. The denominator therefore counts only those classes that are capable of having more than one direct superclass. This yields a proportion in the range $[0, 1]$: $\rho = 0$ when no class has multiple inheritance, and $\rho = 1$ in the theoretical extreme where every named class has more than one direct superclass. Both bounds are structurally exact.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{TM}} = \rho \cdot e^{\,i\,\theta_{\mathrm{TM}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{TM}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{TM}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the scoring thresholds, obtained by multiplying the OQuaRE percentage boundaries $(0\%,\,10\%,\,20\%,\,30\%,\,40\%)$, expressed as decimals, by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 0.28$ | $(0.21,\,0.28]$ | $(0.14,\,0.21]$ | $(0.07,\,0.14]$ | $\leq 0.07$ |
+
+The percentage scale is appropriate because $\rho \in [0,\,1]$ exactly, making the full Score range $[1,\,5]$ structurally reachable. The singular value $\rho = 0$ maps to $a = 0$, yielding Score 5, and the theoretical maximum $\rho = 1$ maps to $a_{\mathrm{eq}} = 1/\sqrt{2} \approx 0.707 > 0.28$, yielding Score 1. In the complex plane, $a$ can fall below $0.07$ even when $\rho > 0.1$ if $\theta > 45°$, which in this metric signals that the tangledness follows a stereotyped, uniform pattern that is less harmful than the same proportion spread heterogeneously across varied parent-count configurations.
+
+#### Undefined case
+
+The denominator vanishes only for the trivially empty ontology containing solely *owl:Thing*. By convention:
+
+$$
+  z_{\mathrm{TM}} =
+  \begin{cases}
+    0 & \text{if } |C| = 0,\\\\
+    \rho \cdot e^{\,i\,\theta_{\mathrm{TM}}} & \text{otherwise.}
+  \end{cases}
+$$
+
+Score~5 is assigned via $a = 0$, reflecting the absence of any tangledness structure to evaluate. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
+
+#### Classification
+
+**Defect-oriented**. A higher proportion of multiply-inherited classes reduces schema maintainability, increases reasoning complexity, and elevates error-proneness in ontology evolution. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{TM}}$)
+
+Since $\mathrm{TMOnto}$ is a binary proportion, each non-*owl:Thing* class either exhibits multiple inheritance or it does not, the normalized entropy reduces to a two-category Bernoulli entropy that is a strict function of the magnitude itself, violating the semantic orthogonality requirement. The genuinely orthogonal dimension is the \emph{concentration profile} of multiple inheritance: two ontologies with identical $\mathrm{TMOnto}$ values may differ substantially in whether tangled classes each carry just one extra superclass or whether a few nodes accumulate many, a distinction that is diagnostically relevant for maintenance risk. This distributional shape is precisely the  setting of Rule 3 in the selection criterion from Section *Selection of the Phase Component*, making the **Gini coefficient** the  appropriate phase measure. Computed over the vector of direct superclass counts across all non-*owl:Thing* classes, it assigns a low phase to ontologies where multiple inheritance is evenly spread and a high phase to those where complexity is concentrated in few nodes, independently of how many classes are tangled in aggregate.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw prevalence of tangledness: the fraction of non-*owl:Thing* classes that participate in multiple inheritance. A value of $\rho = 0$ (Score 5) indicates a pure single-inheritance ontology; values approaching 1 (Score 1) reveal that nearly every class is tangled, severely degrading maintainability and reasoning performance. The phase $\theta_{\mathrm{TM}}$ captures
+the heterogeneity of the superclass-count distribution across all non-*owl:Thing*
+classes. A low $\theta_{\mathrm{TM}}$ ($\theta_{\mathrm{TM}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that the tangledness is
+*heterogeneously* distributed: non-*owl:Thing* classes exhibit a wide
+variety of parent counts, some with two parents, others with three, four, or
+more, indicating that multiple inheritance has been adopted inconsistently
+across the ontology without a uniform design pattern. This heterogeneous
+entanglement is a systemic architectural disorder that permeates the ontology
+without a predictable structure, making it the most costly form of tangledness
+to diagnose and resolve. A high $\theta_{\mathrm{TM}}$ ($\theta_{\mathrm{TM}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the parent-count distribution is concentrated at one or two discrete values,
+for instance, nearly all non-*owl:Thing* classes have either one or exactly two parents, reflecting a *stereotyped and uniform* inheritance pattern. Although tangledness may still be widespread in terms of $\rho$, its uniformity makes it structurally predictable and easier to address through systematic transformation rules rather than case-by-case refactoring. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the tangledness follows a uniform pattern amenable to systematic transformation; a negative value signals heterogeneous tangledness requiring a global inheritance-restructuring protocol to impose consistent design conventions across the multiply-inherited subpopulation.
+
 
 ### $Z_{PRO}$ -- Properties Richness
 
