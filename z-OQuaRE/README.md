@@ -586,6 +586,91 @@ amenable to surgical intervention; a negative value signals systemic coupling an
 triggers a global inheritance-restructuring protocol. When $z = 0$ (flat taxonomy),
 the pipeline registers an optimal state and no refactoring action is warranted.
 
+### $Z_{CBO2}$ -- Coupling Between Objects (Alternative)
+
+#### Description
+
+Measures the mean and dispersion of the number of direct superclass relationships per class across the entire ontology. It quantifies the overall hierarchical coupling density as a global average, complementing $\mathrm{CBOOnto}$, which restricts the denominator to non-root classes.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{CBOOnto2}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sup(C_i)}
+        {|C|},
+$$
+
+where:
+
+* $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $sup(C_i)$ is the number of direct superclasses of $C_i$.
+* $|C|$ is the total number of named classes, excluding *owl:Thing*.
+
+The natural reference value is $\rho = 1$, attained whenever every named class has exactly one direct superclass: under pure single inheritance, both root classes (whose only direct parent is *owl:Thing*) and deeper classes each contribute $sup(C_i) = 1$, so the mean equals $1$ regardless of the depth or shape of the taxonomy.
+Values $\rho > 1$ signal the presence of multiple inheritance in some
+fraction of the classes; the excess above $1$ represents the mean number
+of additional superclass links per class across the ontology.
+The metric is unbounded above, since the numerator grows without limit as
+more classes accumulate multiple direct superclasses.
+In well-formed ontologies, the effective domain is therefore
+$\rho \in [1, +\infty)$, with $\rho = 1$ as the structural baseline for
+single-inheritance taxonomies and increasing values reflecting progressively
+higher hierarchical coupling density.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{CBO2}} = \rho \cdot e^{\,i\,\theta_{\mathrm{CBO2}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{CBO2}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{CBO2}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the OQuaRE scoring thresholds, which are inherited from $\mathrm{CBOOnto}$ given that both metrics share the same domain structure and unit of measurement:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
+
+These thresholds are obtained by multiplying the direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$. Since $\rho < 1$ under pure single inheritance for any finite ontology, the equivalence value $\rho/\sqrt{2} < 1/\sqrt{2} \approx 0.707$ falls within Score 5 ($\leq 1.41$), correctly reflecting that a near-single-inheritance structure is the least harmful state for this metric.
+
+#### Undefined case
+
+The denominator vanishes only in the empty ontology, that is, when no named class exists beyond *owl:Thing* itself. In this case the numerator is also zero, producing the indeterminate form $0/0$. By convention:
+
+$$
+  z_{\mathrm{CBO2}} =
+  \begin{cases}
+    0 & \text{if } |C| = 0,\\\\
+    \rho \cdot e^{\,i\,\theta_{\mathrm{CBO2}}} & \text{otherwise.}
+  \end{cases}
+$$
+
+Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$), correctly reflecting the complete absence of hierarchical coupling to penalise. This guard is purely precautionary; any ontology with at least one named class beyond *owl:Thing* renders the denominator strictly positive and the formula well-defined.
+
+#### Classification
+
+**efect-oriented**. Higher values of $\rho$ indicate that classes carry more superclass relationships on average, reflecting increasing hierarchical coupling that reduces modifiability and increases structural complexity. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{CBO2}}$)
+
+$\mathrm{CBOOnto2}$ is the arithmetic mean of the superclass count ($sup(C_i)$) per class, that is, a non-negative integer counts over all $|C|$ named classes, its domain is $\rho \in [0, +\infty)$. Applying Rule 1 from Section *Selection of the Phase Component*, the \textbf{Coefficient of Variation} captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{CBO2}} = \arctan\!\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
+$$
+
+where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are the standard deviation and mean of $\{sup(C_i)\}$ computed over all classes, excluding *owl:Thing* (which contributes $sup(C^{thing}) = 0$). The exclusion of *owl:Thing* 
+is consistent with the denominator of $\rho$ and ensures that the phase is computed over the same population as the magnitude. The CV is scale-invariant: two ontologies
+whose classes share the same relative distribution of superclass counts yield the same $\theta_{\mathrm{CBO2}}$ regardless of absolute size, correctly reflecting that the structural balance of coupling is a relative property independent of scale. Normalised variance is not used because $sup(C_i)$ has no natural upper bound, which is the condition required by Rule 4.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw coupling density of the ontology: the mean number of superclass relationships per class. A value near 0 (Score 5) indicates a near-flat, single-inheritance structure where each class carries at most one superclass; values growing beyond 8 (Score 1) reveal a densely tangled inheritance graph where classes accumulate many superclasses on average. The phase $\theta_{\mathrm{CBO2}}$ captures the relative heterogeneity of the superclass-count distribution across all classes. A low $\theta_{\mathrm{CBO2}}$ ($\theta_{\mathrm{CBO2}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that the high coupling density is uniformly distributed: all classes carry a similarly large number of superclasses, indicating a pervasive architectural flaw that is deeply embedded in the entire hierarchy and requires global restructuring to resolve. A high $\theta_{\mathrm{CBO}}$ ($\theta_{\mathrm{CBO}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean coupling is driven by a small set of heavily-coupled classes while the majority of classes remain lightly connected: the defect is confined to specific coupling hotspots that can be resolved by targeted decomposition without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) identifies the coupling problem as localised and amenable to surgical intervention; a negative value signals systemic coupling and triggers a global inheritance-restructuring protocol.
+
 ### $Z_{PRO}$ -- Properties Richness
 
 #### Description
