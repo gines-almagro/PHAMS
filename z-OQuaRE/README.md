@@ -246,7 +246,7 @@ The denominator vanishes when no leaf classes exist, which occurs only in degene
 $$
   z_{\mathrm{NAC}} =
   \begin{cases}
-    0 & \text{if } \displaystyle\sum_{i}|C_{\mathrm{leaf},i}| = 0,\\\\
+    0 & \text{if } |C^{leaf}| = 0,\\\\
     \rho \cdot e^{\,i\,\theta_{\mathrm{NAC}}} & \text{otherwise.}
   \end{cases}
 $$
@@ -443,6 +443,16 @@ where:
 
 Since membership in this subpopulation requires at least two direct parents by definition, the structural minimum is $\rho = 2$, reached when every class $C^{DP}_i$ has exactly two superclasses. The domain is therefore $\rho \in [2, +\infty)$, which renders the OQuaRE inverse scale $1/\mathrm{TMOnto2}$ structurally incapable of reaching Scores 4 and 5. The corrected scaling function proposed in (Tibaut and Guerra de Oliveira, 2022) operates directly on $\rho$ and is adopted here.
 
+#### Complex representation
+
+$$
+  z_{\mathrm{TM2}} = \rho \cdot e^{\,i\,\theta_{\mathrm{TM2}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{TM2}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{TM2}}
+$$
+
 #### Scaling Function
 
 The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the corrected scoring thresholds:
@@ -488,14 +498,69 @@ The magnitude $\rho$ quantifies the raw severity of tangledness within the multi
 average. The phase $\theta_{\mathrm{TM2}}$ captures the heterogeneity of this parent-count distribution within $C^{DP}_i$. A low $\theta_{\mathrm{TM2}}$ ($\theta_{\mathrm{TM2}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all multiply-inherited classes share a similarly high number of superclasses: the tangledness is uniformly embedded in the entire multiple-inheritance subgraph, constituting a deep architectural flaw with no isolated hotspot that can be targeted, global restructuring of the inheritance hierarchy is required. A high $\theta_{\mathrm{TM2}}$ ($\theta_{\mathrm{TM2}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean is driven by a small set of *extremely tangled* classes with many superclasses while most $C^{DP}_i$ classes have barely more than two parents: the defect is concentrated in specific inheritance hotspots that can be resolved by targeted decomposition without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) identifies the tangledness as localised and amenable to surgical intervention; a negative value signals systemic tangledness and triggers a global inheritance-restructuring protocol. When $z = 0$ (no $C^{DP}_i$ classes exist),
 the pipeline registers an optimal state and no refactoring action is warranted.
 
-\paragraph{Complex representation:}
+### $Z_{CBO}$ -- Coupling Between Objects
+
+#### Description
+
+Measures the mean and dispersion of the number of direct superclass relationships per non-root class, quantifying the degree of hierarchical coupling among classes that participate in the inheritance graph beyond its first level.
+
+#### Original Formula
+
 $$
-  z_{\mathrm{TM2}} = \rho \cdot e^{\,i\,\theta_{\mathrm{TM2}}},
+\rho = \mathrm{CBOOnto}
+     = \frac{\displaystyle\sum_{i=1}^{|C|} sup(C_i)
+             \;-\;
+             \sum_{i=1}^{|C^{\mathrm{root}}|} sup(C^{\mathrm{root}}_i)}
+            {|C| - |C^{\mathrm{root}}|},
+$$
+
+where:
+
+* $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$),
+        excluding *owl:Thing*.
+* $sup(C_i)$ is the number of direct superclasses of $C_i$.
+* $C^{\mathrm{root}}_i$ is the $i^{th}$ direct subclass of *owl:Thing* ($i = 1,\dots,|C^{\mathrm{root}}|$).
+* $|C^{\mathrm{root}}|$ is the number of direct subclasses of *owl:Thing*.
+* $sup(C^{\mathrm{root}}_i)$ is the number of direct superclasses of $C^{\mathrm{root}}_i$; it equals $1$ when *owl:Thing* is its only parent, and is greater than $1$ if the root class also participates in multiple inheritance.
+
+The numerator sums all direct superclass relationships across the named classes and then subtracts the superclass links contributed by root classes, removing their structural relationships from the coupling signal regardless of whether those classes inherit from \texttt{owl:Thing} alone or also from other classes. The denominator counts the non-root population: all named classes that are not direct children of \texttt{owl:Thing}. Under pure single inheritance, every non-root class has exactly one explicit superclass, so $\rho = 1$; values greater than $1$ indicate the presence of multiple inheritance among non-root classes, so the effective domain is $\rho \in [1, +\infty)$.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{CBO}} = \rho \cdot e^{\,i\,\theta_{\mathrm{CBO}}},
   \qquad
-  a = \rho \cdot \cos\theta_{\mathrm{TM2}},
+  a = \rho \cdot \cos\theta_{\mathrm{CBO}},
   \quad
-  b = \rho \cdot \sin\theta_{\mathrm{TM2}}
+  b = \rho \cdot \sin\theta_{\mathrm{CBO}}
 $$
+
+#### Undefined case
+
+The denominator vanishes when every named class in the ontology is a direct subclass of *owl:Thing* ($|C| = |C^{\mathrm{root}}|$), that is, when the ontology is a perfectly flat, single-level taxonomy with no class at depth greater than 1. In this degenerate case the two summations in the numerator are taken over the same set of classes and cancel exactly, so both numerator and denominator equal zero simultaneously, producing the indeterminate form $0/0$ rather than the divergent form $n/0$ that arises in formulations that do not subtract the superclass links of root classes. There are no non-root classes whose coupling is meaningful to measure. Semantically, a perfectly flat taxonomy has no non-root coupling to penalise; by convention the complex metric collapses to the origin:
+
+$$
+  z_{\mathrm{CBO}} =
+  \begin{cases}
+    0 & \text{if } |C| = |C^{\mathrm{root}}|,\\\\
+    \rho \cdot e^{\,i\,\theta_{\mathrm{CBO}}} & \text{otherwise.}
+  \end{cases}
+$$
+
+\noindent
+Entering $a = 0$ into the scoring function yields Score~5 ($0 \leq 1.41$),
+correctly reflecting the absence of non-root coupling debt. Automated
+pipelines should implement this guard explicitly to prevent
+indeterminate-form propagation.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that non-root classes carry progressively more superclass relationships on average, reflecting increasing hierarchical coupling that reduces modifiability and increases maintenance complexity.
+
+\paragraph{Phase selection ($\theta_{\mathrm{CBO}}$):}
+$\mathrm{CBOOnto}$ is the arithmetic mean of superclass counts restricted to non-root classes. Applying Rule~1 (Section~\ref{subsec:selectionCriterion}), the \textbf{Coefficient of Variation} captures the orthogonal dimension.
+
+
 
 ### $Z_{PRO}$ -- Properties Richness
 
