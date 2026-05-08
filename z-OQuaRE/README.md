@@ -421,6 +421,81 @@ without a predictable structure, making it the most costly form of tangledness
 to diagnose and resolve. A high $\theta_{\mathrm{TM}}$ ($\theta_{\mathrm{TM}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the parent-count distribution is concentrated at one or two discrete values,
 for instance, nearly all non-*owl:Thing* classes have either one or exactly two parents, reflecting a *stereotyped and uniform* inheritance pattern. Although tangledness may still be widespread in terms of $\rho$, its uniformity makes it structurally predictable and easier to address through systematic transformation rules rather than case-by-case refactoring. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the tangledness follows a uniform pattern amenable to systematic transformation; a negative value signals heterogeneous tangledness requiring a global inheritance-restructuring protocol to impose consistent design conventions across the multiply-inherited subpopulation.
 
+#### $Z_{TM2}$ -- Tangledness 2
+
+#### Description
+
+Measures the mean and dispersion of the number of direct superclasses among classes that already participate in multiple inheritance, quantifying the *depth* of tangledness within the multiply-inherited subpopulation of the ontology.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{TMOnto2}
+ = \frac{\displaystyle\sum_{i=1}^{|C^{DP}|} sup(C^{DP}_i)}
+        {|C^{DP}|},
+$$
+
+where:
+
+* $C^{DP}_i$ is the $i^th$ named class with more than one direct superclass (a multiply‑inherited class).
+* $|C^{DP}|$ is the total number of named classes with more than one direct superclass.
+* $sup(C^{DP}_i)$ is the number of direct superclasses of $C^{DP}_i$.
+
+Since membership in this subpopulation requires at least two direct parents by definition, the structural minimum is $\rho = 2$, reached when every class $C^{DP}_i$ has exactly two superclasses. The domain is therefore $\rho \in [2, +\infty)$, which renders the OQuaRE inverse scale $1/\mathrm{TMOnto2}$ structurally incapable of reaching Scores 4 and 5. The corrected scaling function proposed in (Tibaut and Guerra de Oliveira, 2022) operates directly on $\rho$ and is adopted here.
+
+#### Scaling Function
+
+The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the corrected scoring thresholds:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
+
+These thresholds are obtained by applying $\rho/\sqrt{2}$ to the corrected direct-value scale of (Tibaut and Guerra de Oliveira, 2022) ($>8$, $(6,8]$, $(4,6]$, $(2,4]$, $[1,2]$): the upper boundary of Score 5 corresponds to $2/\sqrt{2} = \sqrt{2} \approx 1.41$, which is the equivalence value of the structural minimum $\rho = 2$.
+
+#### Undefined case
+
+If no class in the ontology has more than one direct parent, the subpopulation $C^{DP}_i$ is empty and both numerator and denominator vanish, producing the indeterminate form $0/0$. This is not a pathological state but the optimal one: the complete absence of multiple inheritance means that the phenomenon measured by $\mathrm{TMOnto2}$ has no instances, and $\mathrm{TMOnto}$ (tangledness ratio) simultaneously yields $0\%$ and Score 5. By convention, the complex metric collapses to the origin:
+
+$$
+  z_{\mathrm{TM2}} =
+  \begin{cases}
+    0 & \text{if } |C^{DP}| = 0,\\\\
+    \rho\cdot e^{\,i\,\theta_{\mathrm{TM2}}} & \text{otherwise.}
+  \end{cases}
+$$
+
+The assignment $z = 0$ is semantically consistent within the complex framework: a zero vector has no magnitude ($\rho = 0$), no phase (undefined but irrelevant), $a = 0$, and $b = 0$. Entering $a = 0$ into the scaling function yields Score 5 since $0 \leq 1.41$, correctly reflecting the complete absence of tangledness debt. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that multiply-inherited classes carry progressively more superclasses on average, deepening the tangledness of the inheritance graph.
+
+#### Phase selection ($\theta_{\mathrm{TM2}}$)
+
+$\mathrm{TMOnto2}$ is the arithmetic mean of a discrete, non-negative variable, the parent count, restricted to the $C^{DP}_i$ subpopulation. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation**  captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{TM2}} = \arctan\!\left(\frac{\sigma_{\mathrm{supC^{DP}_i}}}{\mu_{\mathrm{supC^{DP}_i}}}\right),
+$$
+
+where $\sigma_{\mathrm{supC^{DP}_i}}$ and $\mu_{\mathrm{supC^{DP}_i}}$ are the standard deviation and mean of $\{sup(C^{DP}_i)\}$ computed exclusively over the non-empty $C^{DP}_i$ subpopulation. The CV is scale-invariant: two ontologies whose $CDP$ classes have identical relative distributions of parent counts yield the same $\theta$ regardless of absolute size, correctly reflecting that structural balance within the tangled subgraph is a relative property. Normalised variance is not used here because $\rho$ is a mean (not a bounded count), and no natural upper bound for the parent count per $C^{DP}_i$ class exists.
+
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw severity of tangledness within the multiply-inherited subpopulation: how many superclasses each tangled class carries on
+average. The phase $\theta_{\mathrm{TM2}}$ captures the heterogeneity of this parent-count distribution within $C^{DP}_i$. A low $\theta_{\mathrm{TM2}}$ ($\theta_{\mathrm{TM2}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all multiply-inherited classes share a similarly high number of superclasses: the tangledness is uniformly embedded in the entire multiple-inheritance subgraph, constituting a deep architectural flaw with no isolated hotspot that can be targeted, global restructuring of the inheritance hierarchy is required. A high $\theta_{\mathrm{TM2}}$ ($\theta_{\mathrm{TM2}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean is driven by a small set of *extremely tangled* classes with many superclasses while most $C^{DP}_i$ classes have barely more than two parents: the defect is concentrated in specific inheritance hotspots that can be resolved by targeted decomposition without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) identifies the tangledness as localised and amenable to surgical intervention; a negative value signals systemic tangledness and triggers a global inheritance-restructuring protocol. When $z = 0$ (no $C^{DP}_i$ classes exist),
+the pipeline registers an optimal state and no refactoring action is warranted.
+
+\paragraph{Complex representation:}
+$$
+  z_{\mathrm{TM2}} = \rho \cdot e^{\,i\,\theta_{\mathrm{TM2}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{TM2}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{TM2}}
+$$
 
 ### $Z_{PRO}$ -- Properties Richness
 
