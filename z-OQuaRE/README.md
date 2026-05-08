@@ -671,6 +671,90 @@ whose classes share the same relative distribution of superclass counts yield th
 
 The magnitude $\rho$ quantifies the raw coupling density of the ontology: the mean number of superclass relationships per class. A value near 0 (Score 5) indicates a near-flat, single-inheritance structure where each class carries at most one superclass; values growing beyond 8 (Score 1) reveal a densely tangled inheritance graph where classes accumulate many superclasses on average. The phase $\theta_{\mathrm{CBO2}}$ captures the relative heterogeneity of the superclass-count distribution across all classes. A low $\theta_{\mathrm{CBO2}}$ ($\theta_{\mathrm{CBO2}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that the high coupling density is uniformly distributed: all classes carry a similarly large number of superclasses, indicating a pervasive architectural flaw that is deeply embedded in the entire hierarchy and requires global restructuring to resolve. A high $\theta_{\mathrm{CBO}}$ ($\theta_{\mathrm{CBO}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean coupling is driven by a small set of heavily-coupled classes while the majority of classes remain lightly connected: the defect is confined to specific coupling hotspots that can be resolved by targeted decomposition without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) identifies the coupling problem as localised and amenable to surgical intervention; a negative value signals systemic coupling and triggers a global inheritance-restructuring protocol.
 
+## Derived Complexity Metrics
+
+### $Z_{RFC}$ -- Response for a Class
+
+#### Description
+
+Measures the mean and dispersion of the number of properties and superclass relationships directly accessible from each class, quantifying the average interface complexity of the ontology's classes as experienced by a reasoner or application traversing the inheritance graph.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{RFCOnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} prop(C_i) \;+\; \sum_{i=1}^{|C|} sup(C_i)}
+        {|C|},
+$$
+
+where:
+
+* $C_i$ is the $i^th$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $prop(C_i)$ is the number of direct properties (object and datatype) asserted by named class $C_i$.
+* $sup(C_i)$ is the number of direct superclasses of named class $C_i$.
+* $|C|$ is the total number of named classes.
+
+The numerator sums, over all named classes, the count of directly delcared properties plus the count of direct superclasses. This captures all schema-level relationships (asserted properties and taxonomic links) that are immediately accessible from a given class. The denominator is simply the number of named classes, excluding *owl:Thing*. This reflects the actual implementation and avoids diluting the average with a root class that carries neither properties nor superclasses.  
+
+The ratio thus measures the average *interface complexity* per named class. Under the most minimal ontology where every class is a direct child of *owl:Thing* and no properties are declared, $\mathrm{RFCOnto} = 1$ (each class has exactly one superclass). The value increases with property declarations and multiple inheritance, and has no theoretical upper bound, being the effective domain $\rho \in [1, +\infty)$].
+
+#### Complex representation
+
+$$
+  z_{\mathrm{RFC}} = \rho \cdot e^{\,i\,\theta_{\mathrm{RFC}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{RFC}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{RFC}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(12,\,8,\,6,\,3,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 8.49$ | $(5.66,\,8.49]$ | $(4.24,\,5.66]$ | $(2.12,\,4.24]$ | $\leq 2.12$ |
+
+$\mathrm{RFCOnto}$ uses a numerator that combines two heterogeneous components, property counts and superclass counts, producing a systematically higher value than metrics that count only one type of relationship. These thresholds accommodate this higher baseline without inflating the defect score relative to structurally comparable metrics.
+
+#### Undefined case
+
+The denominator vanishes only for the empty ontology. By convention:
+
+$$
+  z_{\mathrm{RFC}} =
+  \begin{cases}
+    0 & \text{if } |C| = 0,\\\\
+    \rho \cdot e^{\,i\,\theta_{\mathrm{RFC}}} & \text{otherwise.}
+  \end{cases}
+$$
+
+Score 5 is assigned via $a = 0$, reflecting the absence of any interface
+complexity to penalise.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that classes expose more directly accessible properties and inheritance links on average, inflating interface complexity and hindering testability and modular reasoning.
+
+#### Phase selection ($\theta_{\mathrm{RFC}}$)
+
+$\mathrm{RFCOnto}$ is the arithmetic mean of the per-class accessibility footprint ($prop(C_i) + sup(C_i)$). This combined per-class value is non-negative and has no natural upper bound. Applying Rule 1 Section *Selection of the Phase Component*, the *Coefficient of Variation* captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{RFC}}
+    = \arctan\!\left(\frac{\sigma_{\mathrm{prop(C_i) + sup(C_i)}}}{\mu_{\mathrm{prop(C_i) + sup(C_i)}}}\right),
+$$
+
+where $\sigma_{\mathrm{prop(C_i) + sup(C_i)}}$ and $\mu_{\mathrm{prop(C_i) + sup(C_i)}}$ are the standard deviation and mean of $\{prop(C_i) + sup(C_i)\}$ over all named classes, excluding *owl:Thing*, which does not contribute to it. When $\mu_{\mathrm{prop(C_i) + sup(C_i)}} = 0$ (i.e., $\rho = 0$), the CV is undefined and the singular value convention applies ($z = 0$). The CV is scale-invariant: two ontologies whose classes share the same relative distribution of accessibility footprints yield the same $\theta$ regardless of absolute ontology size. Normalised variance is not used because $prop(C_i) + sup(C_i)$ has no natural upper bound, which is the condition required by Rule 4.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw interface complexity of the ontology: the mean number of properties and superclass relationships directly accessible per class. Low values (Score 5) indicate lean and modular classes whose interface is easy to reason over and test; values growing beyond 12 (Score 1) reveal that the average class exposes an excessive accessibility footprint, significantly increasing reasoning and maintenance costs. The phase $\theta_{\mathrm{RFC}}$ captures the relative heterogeneity of per-class accessibility footprints across the entire class population. A low $\theta_{\mathrm{RFC}}$ ($\theta_{\mathrm{RFC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that interface complexity is uniformly distributed: all classes carry a similarly large accessibility footprint, indicating that the bloat is a pervasive architectural property of the entire ontology rather than the signature of a few exceptional classes, a systemic design flaw that requires a global reduction of property and inheritance density across all classes. A high $\theta_{\mathrm{RFC}}$ ($\theta_{\mathrm{RFC}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$),
+indicates that the mean is driven by a small set of bottleneck classes with exceptionally large accessibility footprints while the majority of classes maintain lean and manageable interfaces: the complexity debt is confined to specific over-connected nodes that can be resolved by targeted decomposition of those classes without redesigning the broader schema. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the interface-complexity problem is localised and amenable to surgical decomposition of the identified bottleneck classes; a negative value signals systemic bloat and triggers a global architectural redesign protocol to reduce the accessibility footprint uniformly across the class population.
+
 ### $Z_{PRO}$ -- Properties Richness
 
 #### Description
@@ -722,7 +806,6 @@ where:
 * $C^{\mathrm{thing}}$ denotes *owl:Thing*, and $sub(C^{\mathrm{thing}})$ is its number of direct subclasses.
 * $prop(C_i)$ is the number of direct object and datatype properties asseted in the class $C_i$.
 * $|C|$ is the total number of named classes.
-
 
 The numerator represents the total number of direct subclass (hierarchical) relationships in the ontology. The denominator adds to that the total number of direct property asserted, yielding all schema-level relationships (inheritance + properties). Thus, $\mathrm{RROnto}$ quantifies the proportion of no-taxonomic relations within the entire set of relationships, reflecting how heavily the ontology relies on property enrichment versus subclass structure. A value of $1$ means no properties are used (pure taxonomy); a value approaching $0$ indicates that property usages vastly dominate over inheritance links.
 
