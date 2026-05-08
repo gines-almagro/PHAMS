@@ -283,7 +283,7 @@ Measures the mean and dispersion of the number of direct subclasses per non-leaf
 
 $$
 \rho = \mathrm{NOCOnto}
- = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) \;+\; sub(C^{\mathrm{thing}})}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) + sub(C^{\mathrm{thing}})}
         {|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}|},
 $$
 
@@ -535,6 +535,18 @@ $$
   b = \rho \cdot \sin\theta_{\mathrm{CBO}}
 $$
 
+#### Scaling Function
+
+The equivalence factor $\rho / \sqrt{2}$ is applied about The direct-value scale with thresholds $> 8$, $(6,8]$, $(4,6]$, $(2,4]$, $[1,2]$, to obtain the
+complex scoring thresholds:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
+
+The upper boundary of Score 5 corresponds to $2/\sqrt{2} = \sqrt{2} \approx 1.41$. For large ontologies under pure single inheritance, $\rho/\sqrt{2} \to 1/\sqrt{2}
+\approx 0.71$, which falls comfortably within Score 5.
+
 #### Undefined case
 
 The denominator vanishes when every named class in the ontology is a direct subclass of *owl:Thing* ($|C| = |C^{\mathrm{root}}|$), that is, when the ontology is a perfectly flat, single-level taxonomy with no class at depth greater than 1. In this degenerate case the two summations in the numerator are taken over the same set of classes and cancel exactly, so both numerator and denominator equal zero simultaneously, producing the indeterminate form $0/0$ rather than the divergent form $n/0$ that arises in formulations that do not subtract the superclass links of root classes. There are no non-root classes whose coupling is meaningful to measure. Semantically, a perfectly flat taxonomy has no non-root coupling to penalise; by convention the complex metric collapses to the origin:
@@ -556,10 +568,23 @@ indeterminate-form propagation.
 
 **Defect-oriented**. Higher values of $\rho$ indicate that non-root classes carry progressively more superclass relationships on average, reflecting increasing hierarchical coupling that reduces modifiability and increases maintenance complexity.
 
-\paragraph{Phase selection ($\theta_{\mathrm{CBO}}$):}
-$\mathrm{CBOOnto}$ is the arithmetic mean of superclass counts restricted to non-root classes. Applying Rule~1 (Section~\ref{subsec:selectionCriterion}), the \textbf{Coefficient of Variation} captures the orthogonal dimension.
+#### Phase selection (\theta_{\mathrm{CBO}})
 
+$\mathrm{CBOOnto}$ is the arithmetic mean of superclass counts restricted to non-root
+classes. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
 
+$$
+  \theta_{\mathrm{CBO}} = \arctan\!\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
+$$
+where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are the standard deviation and mean of $\{sup(C_i)\}$ computed exclusively over non-root classes, those in the denominator of $\rho$). The CV is scale-invariant: two ontologies whose non-root classes share the same relative distribution of superclass counts yield the same $\theta_{\mathrm{CBO}}$ regardless of absolute size, correctly reflecting that structural balance in the coupling distribution is a relative property. Normalised variance is not used here because no natural upper bound exists for the superclass count per non-root class, which is the condition required to apply Rule 4.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw coupling severity among non-root classes: how many superclass relationships each such class carries on average. A value near 1 (Score 5) indicates a near-pure single-inheritance structure beyond the first level; values growing towards and beyond 8 (Score 1) reveal a densely tangled inheritance subgraph where non-root classes accumulate many superclasses. The phase $\theta_{\mathrm{CBO}}$ captures the heterogeneity of this coupling distribution across the non-root subpopulation. A low $\theta_{\mathrm{CBO}}$ ($\theta_{\mathrm{CBO}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all non-root classes share a similarly high coupling load: the inheritance tangling is uniformly distributed throughout the non-trivial levels of the hierarchy, constituting a pervasive architectural flaw that requires global redesign. A high $\theta_{\mathrm{CBO}}$ ($\theta_{\mathrm{CBO}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean coupling is driven by a small set of heavily-coupled classes while the majority of non-root classes remain lightly connected: the defect is confined to specific coupling hotspots and can be resolved by targeted decomposition of those classes without restructuring the broader hierarchy. For automated refactoring algorithms, a positive net defect index
+($Q_{\mathrm{def}} = b - a > 0$) identifies the coupling problem as localised and
+amenable to surgical intervention; a negative value signals systemic coupling and
+triggers a global inheritance-restructuring protocol. When $z = 0$ (flat taxonomy),
+the pipeline registers an optimal state and no refactoring action is warranted.
 
 ### $Z_{PRO}$ -- Properties Richness
 
