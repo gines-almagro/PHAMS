@@ -547,8 +547,7 @@ $$
   \end{cases}
 $$
 
-\noindent
-Entering $a = 0$ into the scoring function yields Score~5 ($0 \leq 1.41$),
+Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$),
 correctly reflecting the absence of non-root coupling debt. Automated
 pipelines should implement this guard explicitly to prevent
 indeterminate-form propagation.
