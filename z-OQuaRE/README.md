@@ -25,9 +25,26 @@ where:
 * $N_i$ is the total number of distinct paths originating from $C^{\mathrm{leaf}}_i$ and reaching *owl:Thing*.
 * $\mathrm{length}(path_j(C^{\mathrm{leaf}}_i))$ is the length of that path, measured as the number of edges.
 
-The numerator sums the length of every path, across all leaf classes; the denominator counts the total number of paths (not the number of leaf classes). Thus, each path contributes its own length to the average, so leaf classes with multiple routes have a proportionally greater influence on the metric. This distinguishes LCOMOnto from metrics like WMCOnto, which normalize by the number of leaves rather than the number of paths.
+The numerator accumulates the length of every path across all leaf classes; the denominator counts the total number of paths, not the number of leaf classes. Leaf classes with multiple inheritance routes therefore exert a proportionally greater influence on the metric than single-path leaves.
 
-Since every path from a leaf to *owl:Thing* traverses at least one edge (a direct child of *owl:Thing* has path length 1), the minimum value of $\rho$ is exactly 1, reached when all leaf classes are direct children of *owl:Thing*, a completely flat ontology with no intermediate classes. As the hierarchy deepens, path lengths increase and $\rho$ grows without bound. The effective domain is therefore $\rho \in [1, +\infty)$, with the structural minimum exactly reachable.
+#### Natural domain of $\rho$.
+
+Since every path from a leaf class to \texttt{owl:Thing} traverses at least one edge, every term $\mathrm{length}(path_j(C^{\mathrm{leaf}}_i)) \geq 1$, and consequently $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained when all leaf classes are direct children of *owl:Thing* (completely flat ontology). As the hierarchy deepens, path lengths increase and $\rho$ grows without bound. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular case ($|C^{\mathrm{leaf}}| = 0$)
+
+When the ontology contains no leaf class, both the numerator and the denominator are zero, producing the indeterminate form $0/0$. This situation cannot yield the form $n/0$ with $n > 0$, because a positive numerator requires at least one path, which in turn requires at least one leaf class, making the denominator strictly positive. The $0/0$ singularity is therefore the only undefined case for this metric. By convention, $\rho$ is assigned the sentinel value $0$, which lies outside the natural domain $[1, +\infty)$ and must be flagged explicitly in automated pipelines:
+
+$$
+  \rho =
+  \begin{cases}
+    0                    & \text{if } |C^{\mathrm{leaf}}| = 0, \\\\
+    \mathrm{LCOMOnto}    & \text{otherwise,}
+  \end{cases}
+$$
+
+with $\theta_{\mathrm{LCOM}} = 0$ by convention in the singular case, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$),
+correctly reflecting the absence of any inheritance depth to penalise.
 
 #### Complex representation
 
@@ -54,25 +71,6 @@ $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly
 within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$
 if $\theta < 45°$, correctly reflecting that a uniformly deep hierarchy carries
 greater systemic debt than the same mean depth concentrated in a few deep branches.
-
-#### Undefined case
-
-The denominator vanishes when no paths from leaf classes to *owl:Thing* exist, which occurs only in degenerate ontologies containing solely *owl:Thing* with no subclasses.Both numerator and denominator are simultaneously zero,
-producing the indeterminate form $0/0$. Semantically, the absence of any leaf
-class means no lack of cohesion to measure. By convention:
-
-$$
-  z_{\mathrm{LCOM}} =
-  \begin{cases}
-    0 & \text{if } \displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i = 0,\\\\
-    \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}} & \text{otherwise}
-  \end{cases}
-$$
-
-Entering $a = 0$ into the scaling function yields Score~5 ($0 \leq 1.41$),
-correctly reflecting the absence of any cohesion defect to penalise. Automated
-pipelines should implement this guard explicitly to prevent division-by-zero
-propagation.
 
 #### Classification
 
@@ -117,18 +115,36 @@ Measures the length of the longest path from any leaf class to *owl:Thing*, capt
 
 $$
 \rho = \mathrm{DITOnto}
- = \max_{i=1}^{|C^{\mathrm{leaf}}|}\; max\_path(C^{\mathrm{leaf}}_i),
+     = \max_{i=1,\dots,|C^{\mathrm{leaf}}|}\;
+       max\_path(C^{\mathrm{leaf}}_i),
 $$
 
 where:
 
 * $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology.
 * $|C^{\mathrm{leaf}}|$ is the total number of named leaf classes.
-* $max\_path(C^{\mathrm{leaf}}_i)$ is the number of edges of the longest path from.
-* $C^{\mathrm{leaf}}_i$ to *owl:Thing*.
+* $max\_path(C^{\mathrm{leaf}}_i)$ is the number of edges of the longest path from $C^{\mathrm{leaf}}_i$ to *owl:Thing*.
 
-For a leaf class with multiple distinct paths (due to multiple inheritance), $max\_path(C^{\mathrm{leaf}}_i)$ selects only the longest one per leaf. The metric then takes the global maximum over all leaf classes.  
-The structural minimum is $\mathrm{DITOnto} = 1$, which occurs exactly when every leaf class is a direct child of *owl:Thing* (a completely flat hierarchy). As the hierarchy deepens, $\rho$ value increases without bound, so the effective domain is $[1,\,+\infty)$.
+#### Natural domain of $\rho$
+
+$\mathrm{DITOnto}$ is a maximum over positive integers: every leaf class reaches *owl:Thing* via at least one edge, so $max\_path(C^{\mathrm{leaf}}_i) \geq 1$ for every $i$, and consequently $\rho \geq 1$ whenever at least one leaf class exists. The minimum $\rho = 1$ is attained when all leaf classes are direct children of *owl:Thing* (completely flat ontology). As the hierarchy deepens, the maximum path length grows without bound. The natural domain is therefore $\rho \in \{1, 2, 3, \dots\} = \mathbb{N}^{+}$.
+
+#### Singular case ($|C^{\mathrm{leaf}}| = 0$)
+
+$\mathrm{DITOnto}$ involves no division, so neither the form $n/0$ nor $0/0$ can arise. The only undefined case occurs when the ontology contains no leaf class, rendering the maximum in $\rho \in \{1, 2, 3, \dots\} = \mathbb{N}^{+}$ an operation over an empty set, which is undefined. By convention, $\rho$ is assigned the sentinel
+value $0$, which lies outside the natural domain $\mathbb{N}^{+}$:
+
+$$
+  \rho =
+  \begin{cases}
+    0                 & \text{if } |C^{\mathrm{leaf}}| = 0, \\\\
+    \mathrm{DITOnto}  & \text{otherwise,}
+  \end{cases}
+$$
+
+with $\theta = 0$ by convention in the singular case, so that $a = b = 0$.
+Entering $a = 0$ into the scoring function yields Score~5 ($0 \leq 1.41$),
+correctly reflecting the absence of any inheritance depth to penalise.
 
 #### Complex representation
 
@@ -151,24 +167,6 @@ direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 | $> 5.66$ | $(4.24,5.66]$ | $(2.83,4.24]$ | $(1.41,2.83]$ | $\leq 1.41$ |
 
 Under the flattest possible ontology ($\rho = 1$), the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$ if $\theta < 45°$, correctly reflecting that a uniformly deep hierarchy carries greater systemic debt than the same maximum depth confined to a single branch.
-
-#### Undefined case
-
-The maximum is undefined when no leaf classes exist, which occurs only in degenerate ontologies containing solely *owl:Thing* with no subclasses.
-By convention:
-
-$$
-  z_{\mathrm{DIT}} =
-  \begin{cases}
-    0 & \text{if } |C_{\mathrm{leaf}}| = 0,\\\\
-    \rho \cdot e^{\,i\,\theta_{\mathrm{DIT}}} & \text{otherwise.}
-  \end{cases}
-$$
-
-Entering $a = 0$ into the scaling function yields Score 5 ($0 \leq 1.41$),
-correctly reflecting the absence of any inheritance depth to penalise. Automated
-pipelines should implement this guard explicitly to prevent undefined-maximum
-propagation.
 
 #### Classification
 
