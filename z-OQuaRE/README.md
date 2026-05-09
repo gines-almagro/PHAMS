@@ -44,7 +44,7 @@ $$
 $$
 
 with $\theta_{\mathrm{LCOM}} = 0$ by convention in the singular case, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$),
-correctly reflecting the absence of any inheritance depth to penalise.
+correctly reflecting the absence of any inheritance depth to penalise. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
 
 #### Complex representation
 
@@ -96,6 +96,10 @@ $\geq 1$, the mean is always reliably above zero and the CV is well-defined
 whenever at least one path exists. Normalised variance is not used because path
 lengths have no natural upper bound, which is the condition required by Rule 3.
 
+#### Conditions for $\theta_{\mathrm{LCOM}} = 0$
+
+$\theta_{\mathrm{LCOM}}$ is computed via the coefficient of variation of path lengths across all paths, so $\theta_{\mathrm{LCOM}} = 0$ whenever $\sigma_{\mathrm{path(C)}} = 0$, that is, when every path in the ontology has identical length. This occurs in two structurally distinct situations: (i) only one path exists in total, which arises when the ontology has a single leaf class with exactly one route to *owl:Thing* (no multiple inheritance at any ancestor), so the standard deviation is zero by definition; (ii) all paths across all leaf classes share the same length, meaning that every leaf class reaches *owl:Thing* in the same number of edges regardless of which inheritance route is followed, reflecting a perfectly uniform depth structure. In both cases the distribution of path lengths carries no dispersion, so $\theta_{\mathrm{LCOM}} = 0$, $a = \rho$, and $b = 0$. Additionally, $\theta_{\mathrm{LCOM}} = 0$ is assigned by convention in the singular case $|C^{\mathrm{leaf}}| = 0$.
+
 #### Interpretation
 
 The magnitude $\rho$ quantifies the raw lack of cohesion, the mean depth of all
@@ -144,7 +148,7 @@ $$
 
 with $\theta = 0$ by convention in the singular case, so that $a = b = 0$.
 Entering $a = 0$ into the scoring function yields Score~5 ($0 \leq 1.41$),
-correctly reflecting the absence of any inheritance depth to penalise.
+correctly reflecting the absence of any inheritance depth to penalise. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
 
 #### Complex representation
 
@@ -181,6 +185,8 @@ $$
     = \frac{\pi}{2} \cdot \frac{\sigma_D}{\sigma_{\max}},
 $$
 
+#### Conditions for $\theta_{\mathrm{DIT}} = 0$
+
 where $\sigma_D$ is the standard deviation of $\{D_i\}$, the maximum path length per leaf class, over all leaf classes, and $\sigma_{\max}$ is the maximum attainable dispersion for a variable bounded in $[1,\,\rho]$, reached in the bimodal extreme where half the leaf classes have depth 1 and the remaining half have depth $\rho$:
 
 $$
@@ -213,7 +219,27 @@ where:
 * $|C^{\mathrm{leaf}}|$ is the total number of named leaf classes.
 * $sup(C^{\mathrm{leaf}}_i)$ is the number of direct superclasses of leaf class $C^{\mathrm{leaf}}_i$.
 
-Note that $\mathrm{NACOnto}$ counts only *direct* superclasses of leaf classes, the immediate parents in the OWL hierarchy, not the full set of transitive ancestors. Under pure single inheritance every leaf class has exactly one direct superclass, yielding $\rho = 1$, the structural minimum. Under multiple inheritance, leaf classes accumulate more than one direct parent, increasing $\rho$ above 1. The effective domain is $\rho \in [1,\,+\infty)$, with the structural minimum exactly reachable.
+Note that $\mathrm{NACOnto}$ counts only *direct* superclasses of leaf classes, the immediate parents in the OWL hierarchy, not the full set of transitive ancestors.
+
+#### Natural domain of $\rho$
+
+Every leaf class has at least one direct superclass, so $sup(C^{\mathrm{leaf}}_i) \geq 1$ for all $i$, and the arithmetic mean satisfies $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained when every leaf class has exactly one direct superclass (pure single inheritance among leaves). Values $\rho > 1$ reflect the presence of multiple inheritance in some fraction of the leaf classes. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular case ($|C^{\mathrm{leaf}}| = 0$)
+
+When the ontology contains no leaf class, both the numerator and denominator vanish, yielding the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise: a positive numerator requires at least one leaf class with $sup \geq 1$, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$, which lies outside the natural domain $[1, +\infty)$:
+
+$$
+  \rho =
+  \begin{cases}
+    0                  & \text{if } |C^{\mathrm{leaf}}| = 0, \\\\
+    \mathrm{NACOnto}   & \text{otherwise,}
+  \end{cases}
+$$
+
+with $\theta = 0$ by convention in the singular case, so that $a = b = 0$.
+Entering $a = 0$ into the scoring function yields Score~5 ($0\leq 1.41$),
+correctly reflecting the absence of any leaf-level coupling to penalise. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
 
 #### Complex representation
 
@@ -237,20 +263,6 @@ direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 Under pure single inheritance ($\rho = 1$), the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$ if $\theta < 45°$, correctly reflecting that uniformly distributed two-parent inheritance across all leaf classes constitutes greater systemic debt than the same mean concentrated in a subset of leaves.
 
-#### Undefined case
-
-The denominator vanishes when no leaf classes exist, which occurs only in degenerate ontologies containing solely *owl:Thing* with no subclasses. Both numerator and denominator are simultaneously zero, producing the indeterminate form $0/0$. Semantically, the absence of any leaf class means no multiple inheritance at the leaf level to measure. By convention:
-
-$$
-  z_{\mathrm{NAC}} =
-  \begin{cases}
-    0 & \text{if } |C^{leaf}| = 0,\\\\
-    \rho \cdot e^{\,i\,\theta_{\mathrm{NAC}}} & \text{otherwise.}
-  \end{cases}
-$$
-
-Entering $a = 0$ into the scaling function yields Score 5 ($0 \leq 1.41$), correctly reflecting the absence of any multiple-inheritance defect at the leaf level. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
-
 ####  Classification
 
 **Defect-oriented**. Higher values of $\rho$ indicate that leaf classes carry more direct superclasses on average, reflecting heavier reliance on multiple inheritance at the terminal level of the hierarchy, which reduces maintainability and increases reasoner complexity. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
@@ -261,11 +273,15 @@ $\mathrm{NACOnto}$ is the arithmetic mean of the direct superclass count ($sup(C
 
 $$
   \theta_{\mathrm{NAC}}
-    = \arctan\left(\frac{\sigma_{\mathrm{sup(C^leaf)}}}{\mu_{\mathrm{sup(C^leaf)}}}\right),
+    = \arctan\left(\frac{\sigma_{\mathrm{sup(C^{\mathrm{leaf}})}}}{\mu_{\mathrm{sup(C^{\mathrm{leaf}})}}}\right),
 $$
 
-where $\sigma_{\mathrm{sup(C^leaf)}}$ and $\mu_{\mathrm{sup(C^leaf)}}$ are the standard deviation and mean of the direct superclass count over all leaf classes. Since every leaf class has at least one direct superclass, $\mu_{\mathrm{sup(C^leaf)}} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose leaf classes share the same relative distribution of parent counts yield the same $\theta_{\mathrm{NAC}}$ regardless of absolute ontology size, correctly reflecting that the structural balance of multiple inheritance at the leaf level is a relative property independent of scale. Normalised variance is not used because $sup(C^{\mathrm{leaf}}_i)$ has no natural
-upper bound, which is the condition required by Rule 4.
+where $\sigma_{\mathrm{sup(C^{\mathrm{leaf}})}}$ and $\mu_{\mathrm{sup(C^{\mathrm{leaf}}_i)}}$ are the standard deviation and mean of the direct superclass count over all leaf classes. Since every leaf class has at least one direct superclass, $\mu_{\mathrm{sup(C^leaf)}} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose leaf classes share the same relative distribution of parent counts yield the same $\theta_{\mathrm{NAC}}$ regardless of absolute ontology size, correctly reflecting that the structural balance of multiple inheritance at the leaf level is a relative property independent of scale. Normalised variance is not used because $sup(C^{\mathrm{leaf}}_i)$ has no natural upper bound, which is the condition required by Rule 4.
+
+#### Conditions for $\theta_{\mathrm{NAC}} = 0$
+
+$\theta_{\mathrm{NAC}}$ equals zero whenever $\sigma_{\mathrm{sup(C^{leaf})}} = 0$, that is, when all leaf classes share the same number of direct superclasses. This occurs in two structurally distinct situations: (i) the ontology has exactly one leaf class, for which the standard deviation is zero by definition; (ii) all leaf classes have an identical $sup(C^{leaf})$ value, regardless of their number. In both cases the distribution of superclass counts is degenerate and carries no structural dispersion, so $\theta_{\mathrm{NAC}} = 0$, $a = \rho$, and $b = 0$. Additionally, $\theta_{\mathrm{NAC}} = 0$ is assigned by convention in the singular case $|C^{\mathrm{leaf}}| = 0$ described above.
+
 #### Interpretation
 
 The magnitude $\rho$ quantifies the raw intensity of multiple inheritance at the leaf level: the mean number of direct superclasses per leaf class. A value of $\rho = 1$ (Score 5) indicates that every leaf class inherits from exactly one parent, the ideal single-inheritance case at the terminal level; values growing beyond 8 (Score 1) reveal that the average leaf class is embedded in a dense multiple-inheritance web, significantly increasing reasoning complexity and reducing the maintainability of the hierarchy at its most sensitive structural frontier. The phase $\theta_{\mathrm{NAC}}$ captures the relative heterogeneity of parent counts across all leaf classes. A low $\theta_{\mathrm{NAC}}$ ($\theta_{\mathrm{NAC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that multiple inheritance is uniformly distributed across all leaf classes: every leaf contributes similarly to the high mean parent count, indicating a pervasive and standardised modelling pattern in which multiple inheritance has been adopted as a global design convention rather than as a targeted exception, a deeply embedded architectural flaw that requires a global redesign of the leaf-level inheritance structure. A high $\theta_{\mathrm{NAC}}$ ($\theta \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small subset of leaf classes with many direct parents while the majority of leaves retain single-parent inheritance: the multiple-inheritance overuse is confined to specific terminal nodes or isolated sub-hierarchies and can be resolved by targeted refactoring of those leaf classes without triggering a global schema redesign. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the multiple-inheritance problem is localised and amenable to surgical intervention; a negative value signals that the defect is systemic and triggers a global inheritance-restructuring protocol targeting the leaf population. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no
