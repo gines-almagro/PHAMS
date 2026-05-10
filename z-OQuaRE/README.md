@@ -296,8 +296,8 @@ Measures the mean and dispersion of the number of direct subclasses per non-leaf
 #### Original Formula
 
 $$
-\rho = \mathrm{NOCOnto}
- = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) + sub(C^{\mathrm{thing}})}
+\\rho = \mathrm{NOCOnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) \;+\; |C^{root}|}
         {|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}|},
 $$
 
@@ -305,11 +305,23 @@ where:
 
 * $C_i$ is the $i^th$ named class in the ontology (excluding *owl:Thing*), with $i = 1,\dots,|C|$.
 * $sub(C_i)$ is the number of direct subclasses of the named class $C_i$.
-* $C^{\mathrm{thing}}$ denotes *owl:Thing*, and $sub(C^{\mathrm{thing}})$ is its number of direct subclasses.
+* $|C^{root}|$ is the total number of direct subclasses of the *owl:Thing*.
 * $|C^{\mathrm{thing}}|$ is the total number of classes including *owl:Thing*, i.e., $|C| + 1$.
 * $|C^{\mathrm{leaf}}|$ is the total number of leaf classes (leaves among the named classes).
 
-Leaf classes are excluded from the denominator because their child count is identically zero by definition, and their inclusion would artificially dilute the mean branching factor of the active parent population. Every non-leaf class has at least one direct subclass, so $\displaystyle\sum_{i=1}^{|C|} sub(C_i) \;+\; sub(C^{\mathrm{thing}}) \geq |C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}|$, which implies $\rho \geq 1$ with the structural minimum $\rho = 1$ reached exactly when every non-leaf class has exactly one direct subclass, a perfectly linear chain with no branching. The effective domain is $\rho \in [1,\,+\infty)$.
+Leaf classes are excluded from the denominator because their child count is identically zero by definition, and their inclusion would artificially dilute the mean branching factor of the active parent population. 
+
+#### Natural domain of $\rho$
+
+Every non-leaf class has at least one direct subclass by definition, so each term contributing to the numerator satisfies $sub(C_i) \geq 0$ and the total is strictly positive whenever non-leaf named classes exist, yielding $\rho \geq 1$. The minimum $\rho = 1$ is attained when every non-leaf class, including *owl:Thing*, has exactly one direct subclass (a pure chain taxonomy). Values $\rho > 1$ indicate that some parent classes branch into multiple children. The natural domain under normal operation is therefore $\rho \in [1, +\infty)$.
+
+#### Boundary case ($|C| = 0$)
+
+When no named class exists beyond *owl:Thing*, the numerator vanishes and the denominator equals $|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}| = 1 - 0 = 1$, since *owl:Thing* is always counted and there are no leaf classes to subtract. The formula yields the well-defined value $\rho = 0/1 = 0$, which lies outside the natural domain $[1,+\infty)$ and represents the degenerate ontology with no taxonomic structure to measure. No special guard is required; by convention $\theta = 0$ in this case, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score5 ($0 \leq 2.12$).
+
+#### Undefined case
+
+The denominator equals $|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}| = (|C|+1) - |C^{\mathrm{leaf}}|$. Since leaf classes are a strict subset of named classes, $|C^{\mathrm{leaf}}| \leq |C| < |C|+1$, so the denominator satisfies $(|C|+1) - |C^{\mathrm{leaf}}| \geq 1 > 0$ for every possible ontology configuration. Neither the form $n/0$ nor $0/0$ can therefore arise, and no division-by-zero guard is required.
 
 #### Complex representation
 
@@ -333,10 +345,6 @@ direct-value boundaries $(12,\,8,\,6,\,3,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 $\mathrm{NOCOnto}$ uses this scale because its denominator excludes leaf classes, making the active parent population structurally denser: in typical ontologies, non-leaf classes carry a higher average child count than the global per-class average measured by metrics with denominators that include all classes. These wider thresholds accommodate this systematically higher baseline without artificially inflating the defect score. Under the structural minimum $\rho = 1$, the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 2.12$, placing the minimum branching case within Score 5.
 
-#### Undefined case
-
-The metric $\rho$ reaches zero only when the ontology contains no named classes, that is, when the entire ontology consists exclusively of *owl:Thing*. In this situation $|C| = 0$, $|C^{\mathrm{thing}}| = 1$, and $|C^{\mathrm{leaf}}| = 0$. The numerator becomes $sub(C^{\mathrm{thing}}) = 0$ (since *owl:Thing* has no subclasses without named classes), and the denominator equals $1 - 0 = 1$, so $\rho = 0$. This gives a perfect branching‑free structure (Score 5). By convention we set $\rho = 0$ for $|C| = 0$, preventing any division‑by‑zero propagation.
-
 #### Classification
 
 **Defect-oriented**. Higher values of $\rho$ indicate that non-leaf classes carry more direct subclasses on average, reflecting a high branching factor that signals insufficient specialisation. Broad parent classes aggregate too many children without adequate intermediate abstraction levels. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
@@ -354,6 +362,10 @@ where $\sigma_{sub(C)}$ and $\mu_{sub(C)}$ are the standard deviation and mean o
 $sub(C_i) + sub(C^{\mathrm{thing}})$ computed exclusively over non-leaf classes, the same population as the denominator of $\rho$. Since every non-leaf class has at least one direct subclass, $\mu_{RC} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose non-leaf classes share the same relative distribution of child counts yield the
 same $\theta_{\mathrm{NOC}}$ regardless of absolute ontology size, correctly reflecting that the structural heterogeneity of branching is a relative property independent of scale. Leaf classes are excluded from the phase computation consistently with their exclusion from the denominator of $\rho$: including their zero counts would conflate the branching heterogeneity of active parent nodes with the structural absence of branching in leaf nodes, producing a phase that measures
 something different from the metric's intended target.
+
+#### Conditions for $\theta_{\mathrm{NOC}} = 0$
+
+The phase $\theta_{\mathrm{NOC}} = \arctan(\sigma_{sub(C)}/\mu_{sub(C)})$ equals zero whenever $\sigma_{sub(C)} = 0$, that is, when all non-leaf classes have the same number of direct subclasses. This occurs in two structurally distinct situations: (i) exactly one non-leaf class exists, for which the standard deviation is zero by definition; and (ii) all non-leaf classes share an identical $sub(C)$ count, regardless of their number, reflecting a perfectly regular branching structure. In both cases $\theta_{\mathrm{NOC}} = 0$, $a = \rho$, and $b = 0$. Additionally, $\theta = 0$ is assigned by convention in the boundary case $|C| = 0$ described above.
 
 #### Interpretation
 
