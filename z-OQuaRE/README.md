@@ -391,6 +391,19 @@ where:
 
 Since **owl:Thing* has no superclass, it can never exhibit multiple inheritance. The denominator therefore counts only those classes that are capable of having more than one direct superclass. This yields a proportion in the range $[0, 1]$: $\rho = 0$ when no class has multiple inheritance, and $\rho = 1$ in the theoretical extreme where every named class has more than one direct superclass. Both bounds are structurally exact.
 
+#### Natural domain of $\rho$.
+
+Since $|C^{DP}|$ counts a subset of the named classes, $0 \leq |C^{DP}| \leq |C|$ always, and the ratio is therefore bounded $\rho \in [0, 1]$. Both bounds are structurally exact. $\rho = 0$ is attained when no named class exhibits multiple inheritance (pure single-inheritance taxonomy); $\rho = 1$ is attained in the theoretical extreme where every named class has more than one direct superclass.
+
+#### Singular case ($|C| = 0$)
+
+When the ontology contains no named class beyond *owl:Thing*, both the numerator and the denominator vanish simultaneously, since $|C^{DP}| \leq |C| = 0$ forces $|C^{DP}| = 0$. The formula produces the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise because tangled classes are a strict subset of named classes, so a positive numerator implies a positive denominator. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{TM}} = 0$, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 0.07$), correctly
+reflecting the absence of any tangledness to penalise.
+
+#### Undefined case
+
+As shown above, $|C| = 0$ is the only configuration that can produce an undefined result, and it always takes the form $0/0$, never $n/0$. For any ontology with at least one named class, $|C| \geq 1$ and the formula is well-defined. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
+
 #### Complex representation
 
 $$
@@ -411,20 +424,6 @@ The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ 
 
 The percentage scale is appropriate because $\rho \in [0,\,1]$ exactly, making the full Score range $[1,\,5]$ structurally reachable. The singular value $\rho = 0$ maps to $a = 0$, yielding Score 5, and the theoretical maximum $\rho = 1$ maps to $a_{\mathrm{eq}} = 1/\sqrt{2} \approx 0.707 > 0.28$, yielding Score 1. In the complex plane, $a$ can fall below $0.07$ even when $\rho > 0.1$ if $\theta > 45°$, which in this metric signals that the tangledness follows a stereotyped, uniform pattern that is less harmful than the same proportion spread heterogeneously across varied parent-count configurations.
 
-#### Undefined case
-
-The denominator vanishes only for the trivially empty ontology containing solely *owl:Thing*. By convention:
-
-$$
-  z_{\mathrm{TM}} =
-  \begin{cases}
-    0 & \text{if } |C| = 0,\\\\
-    \rho \cdot e^{\,i\,\theta_{\mathrm{TM}}} & \text{otherwise.}
-  \end{cases}
-$$
-
-Score~5 is assigned via $a = 0$, reflecting the absence of any tangledness structure to evaluate. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
-
 #### Classification
 
 **Defect-oriented**. A higher proportion of multiply-inherited classes reduces schema maintainability, increases reasoning complexity, and elevates error-proneness in ontology evolution. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
@@ -432,6 +431,10 @@ Score~5 is assigned via $a = 0$, reflecting the absence of any tangledness struc
 #### Phase selection ($\theta_{\mathrm{TM}}$)
 
 Since $\mathrm{TMOnto}$ is a binary proportion, each non-*owl:Thing* class either exhibits multiple inheritance or it does not, the normalized entropy reduces to a two-category Bernoulli entropy that is a strict function of the magnitude itself, violating the semantic orthogonality requirement. The genuinely orthogonal dimension is the \emph{concentration profile} of multiple inheritance: two ontologies with identical $\mathrm{TMOnto}$ values may differ substantially in whether tangled classes each carry just one extra superclass or whether a few nodes accumulate many, a distinction that is diagnostically relevant for maintenance risk. This distributional shape is precisely the  setting of Rule 3 in the selection criterion from Section *Selection of the Phase Component*, making the **Gini coefficient** the  appropriate phase measure. Computed over the vector of direct superclass counts across all non-*owl:Thing* classes, it assigns a low phase to ontologies where multiple inheritance is evenly spread and a high phase to those where complexity is concentrated in few nodes, independently of how many classes are tangled in aggregate.
+
+#### Conditions for $\theta = 0$
+
+The phase $\theta_{\mathrm{TM}} = \frac{\pi}{2}G$, where $G$ is the Gini coefficient of the distribution of direct superclass counts across all named classes. $\theta_{\mathrm{TM}} = 0$ if and only if $G = 0$, that is, when all named classes have an identical number of direct superclasses. The practically relevant case is $\rho = 0$: the absence of multiple inheritance forces every named class to have exactly one direct superclass, making the distribution perfectly uniform and $G = 0$ unconditionally. When $\rho \in (0, 1]$, some classes have one superclass and others have more than one, so the distribution is necessarily unequal and $G > 0$, except in the degenerate boundary $\rho = 1$ where all classes are tangled and happen to share an identical superclass count. Additionally, $\theta_{\mathrm{TM}} = 0$ is assigned by convention in the singular case $|C| = 0$.
 
 #### Interpretation
 
