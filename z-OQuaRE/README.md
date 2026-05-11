@@ -472,6 +472,14 @@ where:
 
 Since membership in this subpopulation requires at least two direct parents by definition, the structural minimum is $\rho = 2$, reached when every class $C^{DP}_i$ has exactly two superclasses. The domain is therefore $\rho \in [2, +\infty)$, which renders the OQuaRE inverse scale $1/\mathrm{TMOnto2}$ structurally incapable of reaching Scores 4 and 5. The corrected scaling function proposed in (Tibaut and Guerra de Oliveira, 2022) operates directly on $\rho$ and is adopted here.
 
+#### Natural domain of $\rho$
+
+Every class in the $C^{DP}$ subpopulation has strictly more than one direct superclass by definition, so $sup(C^{DP}_i) \geq 2$ for all $i$, and the arithmetic mean satisfies $\rho \geq 2$ whenever the formula is defined. The minimum $\rho = 2$ is attained when every multiply-inherited class has exactly two direct superclasses. As some classes accumulate more parents, the mean grows without bound. The natural domain is therefore $\rho \in [2, +\infty)$.
+
+#### Singular case ($|C^{DP}| = 0$)
+
+When no class exhibits multiple inheritance, the $C^{DP}$ subpopulation is empty, both the numerator and the denominator of vanish, and the formula produces the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise because a positive numerator requires at least one $C^{DP}$ class, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$, which lies outside the natural domain $[2, +\infty)$, and $\theta_{\mathrm{TM2}} = 0$, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$), correctly reflecting the absence of any tangledness depth to penalise. Automated pipelines should implement this guard explicitly to prevent indeterminate-form propagation.
+
 #### Complex representation
 
 $$
@@ -492,20 +500,6 @@ The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is app
 
 These thresholds are obtained by applying $\rho/\sqrt{2}$ to the corrected direct-value scale of (Tibaut and Guerra de Oliveira, 2022) ($>8$, $(6,8]$, $(4,6]$, $(2,4]$, $[1,2]$): the upper boundary of Score 5 corresponds to $2/\sqrt{2} = \sqrt{2} \approx 1.41$, which is the equivalence value of the structural minimum $\rho = 2$.
 
-#### Undefined case
-
-If no class in the ontology has more than one direct parent, the subpopulation $C^{DP}_i$ is empty and both numerator and denominator vanish, producing the indeterminate form $0/0$. This is not a pathological state but the optimal one: the complete absence of multiple inheritance means that the phenomenon measured by $\mathrm{TMOnto2}$ has no instances, and $\mathrm{TMOnto}$ (tangledness ratio) simultaneously yields $0\%$ and Score 5. By convention, the complex metric collapses to the origin:
-
-$$
-  z_{\mathrm{TM2}} =
-  \begin{cases}
-    0 & \text{if } |C^{DP}| = 0,\\\\
-    \rho\cdot e^{\,i\,\theta_{\mathrm{TM2}}} & \text{otherwise.}
-  \end{cases}
-$$
-
-The assignment $z = 0$ is semantically consistent within the complex framework: a zero vector has no magnitude ($\rho = 0$), no phase (undefined but irrelevant), $a = 0$, and $b = 0$. Entering $a = 0$ into the scaling function yields Score 5 since $0 \leq 1.41$, correctly reflecting the complete absence of tangledness debt. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
-
 #### Classification
 
 **Defect-oriented**. Higher values of $\rho$ indicate that multiply-inherited classes carry progressively more superclasses on average, deepening the tangledness of the inheritance graph.
@@ -515,11 +509,14 @@ The assignment $z = 0$ is semantically consistent within the complex framework: 
 $\mathrm{TMOnto2}$ is the arithmetic mean of a discrete, non-negative variable, the parent count, restricted to the $C^{DP}_i$ subpopulation. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation**  captures the orthogonal dimension:
 
 $$
-  \theta_{\mathrm{TM2}} = \arctan\!\left(\frac{\sigma_{\mathrm{supC^{DP}_i}}}{\mu_{\mathrm{supC^{DP}_i}}}\right),
+  \theta_{\mathrm{TM2}} = \arctan\!\left(\frac{\sigma_{\mathrm{supC^{DP}}}}{\mu_{\mathrm{supC^{DP}}}}\right),
 $$
 
-where $\sigma_{\mathrm{supC^{DP}_i}}$ and $\mu_{\mathrm{supC^{DP}_i}}$ are the standard deviation and mean of $\{sup(C^{DP}_i)\}$ computed exclusively over the non-empty $C^{DP}_i$ subpopulation. The CV is scale-invariant: two ontologies whose $CDP$ classes have identical relative distributions of parent counts yield the same $\theta$ regardless of absolute size, correctly reflecting that structural balance within the tangled subgraph is a relative property. Normalised variance is not used here because $\rho$ is a mean (not a bounded count), and no natural upper bound for the parent count per $C^{DP}_i$ class exists.
+where $\sigma_{\mathrm{supC^{DP}}}$ and $\mu_{\mathrm{supC^{DP}}}$ are the standard deviation and mean of $\{sup(C^{DP}_i)\}$ computed exclusively over the non-empty $C^{DP}_i$ subpopulation. The CV is scale-invariant: two ontologies whose $CDP$ classes have identical relative distributions of parent counts yield the same $\theta$ regardless of absolute size, correctly reflecting that structural balance within the tangled subgraph is a relative property. Normalised variance is not used here because $\rho$ is a mean (not a bounded count), and no natural upper bound for the parent count per $C^{DP}_i$ class exists.
 
+#### Conditions for Conditions for $\theta_{\mathrm{TM2}} = 0$
+
+The phase $\theta_{\mathrm{TM2}} = \arctan(\sigma_{\mathrm{supC^{DP}}}/\mu_{\mathrm{supC^{DP}}})$ equals zero whenever $\sigma_{\mathrm{supC^{DP}}} = 0$, that is, when all multiply-inherited classes share an identical number of direct superclasses. This condition is independent of the specific value of $\rho$: it holds at $\rho = 2$ when every class in $C^{DP}$ has exactly two parents, at $\rho = 3$ when every class has exactly three, and so on for any integer value in the natural domain. Structurally, it arises in two situations: (i) the $C^{DP}$ subpopulation contains exactly one class, for which the standard deviation is zero by definition; (ii) all multiply-inherited classes have an identical parent count, reflecting a perfectly homogeneous tangledness profile. In both cases $\theta_{\mathrm{TM2}} = 0$, $a = \rho$, and $b = 0$. Additionally, $\theta_{\mathrm{TM2}} = 0$ is assigned by convention in the singular case $|C^{DP}| = 0$.
 
 #### Interpretation
 
