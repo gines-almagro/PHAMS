@@ -470,8 +470,6 @@ where:
 * $|C^{DP}|$ is the total number of named classes with more than one direct superclass.
 * $sup(C^{DP}_i)$ is the number of direct superclasses of $C^{DP}_i$.
 
-Since membership in this subpopulation requires at least two direct parents by definition, the structural minimum is $\rho = 2$, reached when every class $C^{DP}_i$ has exactly two superclasses. The domain is therefore $\rho \in [2, +\infty)$, which renders the OQuaRE inverse scale $1/\mathrm{TMOnto2}$ structurally incapable of reaching Scores 4 and 5. The corrected scaling function proposed in (Tibaut and Guerra de Oliveira, 2022) operates directly on $\rho$ and is adopted here.
-
 #### Natural domain of $\rho$
 
 Every class in the $C^{DP}$ subpopulation has strictly more than one direct superclass by definition, so $sup(C^{DP}_i) \geq 2$ for all $i$, and the arithmetic mean satisfies $\rho \geq 2$ whenever the formula is defined. The minimum $\rho = 2$ is attained when every multiply-inherited class has exactly two direct superclasses. As some classes accumulate more parents, the mean grows without bound. The natural domain is therefore $\rho \in [2, +\infty)$.
@@ -549,7 +547,26 @@ where:
 * $|C^{\mathrm{root}}|$ is the number of direct subclasses of *owl:Thing*.
 * $sup(C^{\mathrm{root}}_i)$ is the number of direct superclasses of $C^{\mathrm{root}}_i$; it equals $1$ when *owl:Thing* is its only parent, and is greater than $1$ if the root class also participates in multiple inheritance.
 
-The numerator sums all direct superclass relationships across the named classes and then subtracts the superclass links contributed by root classes, removing their structural relationships from the coupling signal regardless of whether those classes inherit from \texttt{owl:Thing} alone or also from other classes. The denominator counts the non-root population: all named classes that are not direct children of \texttt{owl:Thing}. Under pure single inheritance, every non-root class has exactly one explicit superclass, so $\rho = 1$; values greater than $1$ indicate the presence of multiple inheritance among non-root classes, so the effective domain is $\rho \in [1, +\infty)$.
+#### Natural domain of $\rho$
+
+The numerator reduces to the sum of superclass counts exclusively over the non-root subpopulation, and every non-root class has at least one direct superclass by definition, so the arithmetic mean satisfies $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained under pure single inheritance among non-root classes, where each such class has exactly one direct superclass. Values $\rho > 1$ indicate the presence of multiple inheritance within the non-root
+subpopulation. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular and undefined case ($|C| = |C^{\mathrm{root}}|$)
+
+The denominator vanishes when every named class is a direct child of *owl:Thing*, that is, when $|C| = |C^{\mathrm{root}}|$. In this configuration the two summations in the numerator are taken over the same set of classes and cancel exactly, so both the numerator and the denominator equal zero simultaneously, producing the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise: a positive numerator would require at least one non-root class with a superclass link, but if no non-root class exists the subtracted sum equals the full sum and the numerator is identically zero. The degenerate case $|C| = 0$ is a special instance of this condition, since $|C^{\mathrm{root}}| = 0$ simultaneously, again yielding $0/0$. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{CBO}} = 0$, so that $a = b = 0$:
+
+$$
+  \rho =
+  \begin{cases}
+    0                  & \text{if } |C| = |C^{\mathrm{root}}|, \\\\
+    \mathrm{CBOOnto}   & \text{otherwise.}
+  \end{cases}
+$$
+
+Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$),
+correctly reflecting the absence of non-root coupling to penalise. Automated pipelines should implement this guard explicitly to prevent indeterminate-form propagation.
+
 
 #### Complex representation
 
@@ -573,23 +590,6 @@ complex scoring thresholds:
 The upper boundary of Score 5 corresponds to $2/\sqrt{2} = \sqrt{2} \approx 1.41$. For large ontologies under pure single inheritance, $\rho/\sqrt{2} \to 1/\sqrt{2}
 \approx 0.71$, which falls comfortably within Score 5.
 
-#### Undefined case
-
-The denominator vanishes when every named class in the ontology is a direct subclass of *owl:Thing* ($|C| = |C^{\mathrm{root}}|$), that is, when the ontology is a perfectly flat, single-level taxonomy with no class at depth greater than 1. In this degenerate case the two summations in the numerator are taken over the same set of classes and cancel exactly, so both numerator and denominator equal zero simultaneously, producing the indeterminate form $0/0$ rather than the divergent form $n/0$ that arises in formulations that do not subtract the superclass links of root classes. There are no non-root classes whose coupling is meaningful to measure. Semantically, a perfectly flat taxonomy has no non-root coupling to penalise; by convention the complex metric collapses to the origin:
-
-$$
-  z_{\mathrm{CBO}} =
-  \begin{cases}
-    0 & \text{if } |C| = |C^{\mathrm{root}}|,\\\\
-    \rho \cdot e^{\,i\,\theta_{\mathrm{CBO}}} & \text{otherwise.}
-  \end{cases}
-$$
-
-Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$),
-correctly reflecting the absence of non-root coupling debt. Automated
-pipelines should implement this guard explicitly to prevent
-indeterminate-form propagation.
-
 #### Classification
 
 **Defect-oriented**. Higher values of $\rho$ indicate that non-root classes carry progressively more superclass relationships on average, reflecting increasing hierarchical coupling that reduces modifiability and increases maintenance complexity.
@@ -603,6 +603,12 @@ $$
   \theta_{\mathrm{CBO}} = \arctan\!\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
 $$
 where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are the standard deviation and mean of $\{sup(C_i)\}$ computed exclusively over non-root classes, those in the denominator of $\rho$). The CV is scale-invariant: two ontologies whose non-root classes share the same relative distribution of superclass counts yield the same $\theta_{\mathrm{CBO}}$ regardless of absolute size, correctly reflecting that structural balance in the coupling distribution is a relative property. Normalised variance is not used here because no natural upper bound exists for the superclass count per non-root class, which is the condition required to apply Rule 4.
+
+#### Conditions for $\theta_{\mathrm{CBO}} = 0$
+
+The phase $\theta_{\mathrm{CBO}} = \arctan(\sigma_{\mathrm{sup(C_i)}}/\mu_{\mathrm{sup(C_i)}})$, where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are computed over the non-root subpopulation, equals zero whenever $\sigma_{\mathrm{sup(C_i)}} = 0$, that is, when all non-root classes share an identical superclass count. This condition is independent of the specific value of $\rho$ and arises in two structurally distinct situations: (i) exactly one non-root class exists, for which the standard deviation is zero by definition; and (ii) all non-root classes have the same number of direct superclasses, reflecting a perfectly homogeneous coupling profile. The most practically relevant instance is $\rho = 1$, where every non-root class has exactly one direct superclass and the distribution is degenerate
+with $\sigma_{\mathrm{sup(C_i)}} = 0$. For $\rho > 1$, $\theta_{\mathrm{CBO}} = 0$ requires that all non-root classes share the same superclass count, which becomes
+progressively less likely as $\rho$ increases. Additionally, $\theta_{\mathrm{CBO}} = 0$ is assigned by convention in the singular case $|C| = |C^{\mathrm{root}}|$.
 
 #### Interpretation
 
@@ -632,16 +638,23 @@ where:
 * $sup(C_i)$ is the number of direct superclasses of $C_i$.
 * $|C|$ is the total number of named classes, excluding *owl:Thing*.
 
-The natural reference value is $\rho = 1$, attained whenever every named class has exactly one direct superclass: under pure single inheritance, both root classes (whose only direct parent is *owl:Thing*) and deeper classes each contribute $sup(C_i) = 1$, so the mean equals $1$ regardless of the depth or shape of the taxonomy.
-Values $\rho > 1$ signal the presence of multiple inheritance in some
-fraction of the classes; the excess above $1$ represents the mean number
-of additional superclass links per class across the ontology.
-The metric is unbounded above, since the numerator grows without limit as
-more classes accumulate multiple direct superclasses.
-In well-formed ontologies, the effective domain is therefore
-$\rho \in [1, +\infty)$, with $\rho = 1$ as the structural baseline for
-single-inheritance taxonomies and increasing values reflecting progressively
-higher hierarchical coupling density.
+#### Natural domain of $\rho$
+
+Every named class has at least one direct superclass, root classes inherit from *owl:Thing* and deeper classes from at least one named parent, so $sup(C_i) \geq 1$ for all $i$, and the arithmetic mean satisfies $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained under pure single inheritance, where every named class has exactly one direct superclass. Values $\rho > 1$ indicate the presence of multiple inheritance in some fraction of the named classes. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular case ($|C| = 0$)
+
+When the ontology contains no named class beyond *owl:Thing*, the denominator vanishes and the numerator is also zero, since there are no classes to accumulate superclass links, producing the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise: a positive numerator requires at least one named class, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{CBO2}} = 0$, so that $a = b = 0$:
+
+$$
+  \rho =
+  \begin{cases}
+    0                   & \text{if } |C| = 0, \\\\
+    \mathrm{CBOOnto2}   & \text{otherwise.}
+  \end{cases}
+$$
+
+Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$), correctly reflecting the complete absence of coupling to penalise. Automated pipelines should implement this guard explicitly to prevent indeterminate-form propagation.
 
 #### Complex representation
 
@@ -663,20 +676,6 @@ The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ 
 
 These thresholds are obtained by multiplying the direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$. Since $\rho < 1$ under pure single inheritance for any finite ontology, the equivalence value $\rho/\sqrt{2} < 1/\sqrt{2} \approx 0.707$ falls within Score 5 ($\leq 1.41$), correctly reflecting that a near-single-inheritance structure is the least harmful state for this metric.
 
-#### Undefined case
-
-The denominator vanishes only in the empty ontology, that is, when no named class exists beyond *owl:Thing* itself. In this case the numerator is also zero, producing the indeterminate form $0/0$. By convention:
-
-$$
-  z_{\mathrm{CBO2}} =
-  \begin{cases}
-    0 & \text{if } |C| = 0,\\\\
-    \rho \cdot e^{\,i\,\theta_{\mathrm{CBO2}}} & \text{otherwise.}
-  \end{cases}
-$$
-
-Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$), correctly reflecting the complete absence of hierarchical coupling to penalise. This guard is purely precautionary; any ontology with at least one named class beyond *owl:Thing* renders the denominator strictly positive and the formula well-defined.
-
 #### Classification
 
 **efect-oriented**. Higher values of $\rho$ indicate that classes carry more superclass relationships on average, reflecting increasing hierarchical coupling that reduces modifiability and increases structural complexity. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
@@ -692,6 +691,10 @@ $$
 where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are the standard deviation and mean of $\{sup(C_i)\}$ computed over all classes, excluding *owl:Thing* (which contributes $sup(C^{thing}) = 0$). The exclusion of *owl:Thing* 
 is consistent with the denominator of $\rho$ and ensures that the phase is computed over the same population as the magnitude. The CV is scale-invariant: two ontologies
 whose classes share the same relative distribution of superclass counts yield the same $\theta_{\mathrm{CBO2}}$ regardless of absolute size, correctly reflecting that the structural balance of coupling is a relative property independent of scale. Normalised variance is not used because $sup(C_i)$ has no natural upper bound, which is the condition required by Rule 4.
+
+Conditions for $\theta_{\mathrm{CBO2}} = 0$
+
+The phase $\theta_{\mathrm{CBO2}} = \arctan(\sigma_{\mathrm{sup(C_i)}}/\mu_{\mathrm{sup(C_i)}})$, where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are computed over all named classes, equals zero whenever $\sigma_{\mathrm{sup(C_i)}} = 0$, that is, when every named class has an identical superclass count. This arises in two structurally distinct situations: (i) the ontology contains exactly one named class, for which the standard deviation is zero by definition; and (ii) all named classes share the same number of direct superclasses regardless of their position in the hierarchy. The most practically relevant instance is $\rho = 1$, where every class has exactly one direct superclass and the distribution is degenerate with $\sigma_{\mathrm{sup(C_i)}} = 0$. For $\rho > 1$, $\theta_{\mathrm{CBO2}} = 0$ requires all named classes to share a common superclass count $k \geq 2$, a structurally uniform but increasingly unlikely configuration as the ontology grows. Additionally, $\theta_{\mathrm{CBO2}} = 0$ is assigned by convention in the singular case $|C| = 0$.
 
 #### Interpretation
 
@@ -720,9 +723,21 @@ where:
 * $sup(C_i)$ is the number of direct superclasses of named class $C_i$.
 * $|C|$ is the total number of named classes.
 
-The numerator sums, over all named classes, the count of directly delcared properties plus the count of direct superclasses. This captures all schema-level relationships (asserted properties and taxonomic links) that are immediately accessible from a given class. The denominator is simply the number of named classes, excluding *owl:Thing*. This reflects the actual implementation and avoids diluting the average with a root class that carries neither properties nor superclasses.  
+#### Natural domain of $\rho$
 
-The ratio thus measures the average *interface complexity* per named class. Under the most minimal ontology where every class is a direct child of *owl:Thing* and no properties are declared, $\mathrm{RFCOnto} = 1$ (each class has exactly one superclass). The value increases with property declarations and multiple inheritance, and has no theoretical upper bound, being the effective domain $\rho \in [1, +\infty)$].
+Every named class has at least one direct superclass, as root classes inherit from *owl:Thing* and deeper classes inherit from at least one named parent, ensuring $sup(C_i) \geq 1$. Additionally, the number of direct properties asserted by a class is non-negative, meaning $prop(C_i) \geq 0$. Consequently, the combined per-class accessibility footprint satisfies $prop(C_i) + sup(C_i) \geq 1$ for all $i$, and the arithmetic mean satisfies $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained under pure single inheritance where no named class asserts any direct properties. Values $\rho > 1$ indicate the presence of multiple inheritance, asserted properties, or a combination of both across some fraction of the named classes. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular case ($|C| = 0$)
+
+When the ontology contains no named class beyond *owl:Thing*, the denominator vanishes and the numerator is also zero, since there are no classes to accumulate property and superclass links, producing the indeterminate form $0/0$. The undefined form $n/0$ with $n > 0$ cannot arise: a positive numerator requires at least one named class, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{RFC}} = 0$, so that $a = b = 0$:
+
+$$  \rho =
+  \begin{cases}
+    0                   & \text{if } |C| = 0, \\
+    \mathrm{RFCOnto}    & \text{otherwise.}
+  \end{cases}$$
+
+Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 2.12$), correctly reflecting the complete absence of interface complexity to penalise. Automated pipelines should implement this guard explicitly to prevent indeterminate-form propagation.
 
 #### Complex representation
 
@@ -746,21 +761,6 @@ direct-value boundaries $(12,\,8,\,6,\,3,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 $\mathrm{RFCOnto}$ uses a numerator that combines two heterogeneous components, property counts and superclass counts, producing a systematically higher value than metrics that count only one type of relationship. These thresholds accommodate this higher baseline without inflating the defect score relative to structurally comparable metrics.
 
-#### Undefined case
-
-The denominator vanishes only for the empty ontology. By convention:
-
-$$
-  z_{\mathrm{RFC}} =
-  \begin{cases}
-    0 & \text{if } |C| = 0,\\\\
-    \rho \cdot e^{\,i\,\theta_{\mathrm{RFC}}} & \text{otherwise.}
-  \end{cases}
-$$
-
-Score 5 is assigned via $a = 0$, reflecting the absence of any interface
-complexity to penalise.
-
 #### Classification
 
 **Defect-oriented**. Higher values of $\rho$ indicate that classes expose more directly accessible properties and inheritance links on average, inflating interface complexity and hindering testability and modular reasoning.
@@ -775,6 +775,10 @@ $$
 $$
 
 where $\sigma_{\mathrm{prop(C_i) + sup(C_i)}}$ and $\mu_{\mathrm{prop(C_i) + sup(C_i)}}$ are the standard deviation and mean of $\{prop(C_i) + sup(C_i)\}$ over all named classes, excluding *owl:Thing*, which does not contribute to it. When $\mu_{\mathrm{prop(C_i) + sup(C_i)}} = 0$ (i.e., $\rho = 0$), the CV is undefined and the singular value convention applies ($z = 0$). The CV is scale-invariant: two ontologies whose classes share the same relative distribution of accessibility footprints yield the same $\theta$ regardless of absolute ontology size. Normalised variance is not used because $prop(C_i) + sup(C_i)$ has no natural upper bound, which is the condition required by Rule 4.
+
+#### Conditions for $\theta_{\mathrm{RFC}} = 0$
+
+The phase $\theta_{\mathrm{RFC}} = \arctan(\sigma_{\mathrm{prop(C_i) + sup(C_i)}}/\mu_{\mathrm{prop(C_i) + sup(C_i)}})$, where $\sigma$ and $\mu$ are computed over all named classes, equals zero whenever $\sigma_{\mathrm{prop(C_i) + sup(C_i)}} = 0$, that is, when every named class has an identical combined accessibility footprint. This arises in two structurally distinct situations: (i) the ontology contains exactly one named class, for which the standard deviation is zero by definition; (ii) all named classes share the exact same total sum of direct properties and superclasses ($prop(C_i) + sup(C_i) = k$ for all $i$), regardless of the specific proportion of properties versus superclasses for each individual class. The most practically relevant instance is $\rho = 1$, where every class has exactly one direct superclass and zero properties, yielding a degenerate distribution with $\sigma_{\mathrm{prop(C_i) + sup(C_i)}} = 0$. For $\rho > 1$, $\theta_{\mathrm{RFC}} = 0$ requires all named classes to share a common footprint sum $k \geq 2$, a structurally uniform but increasingly unlikely configuration as the ontology grows. Additionally, $\theta_{\mathrm{RFC}} = 0$ is assigned by convention in the singular case $|C| = 0$.
 
 #### Interpretation
 
