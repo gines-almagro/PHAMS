@@ -733,7 +733,7 @@ When the ontology contains no named class beyond *owl:Thing*, the denominator va
 
 $$  \rho =
   \begin{cases}
-    0                   & \text{if } |C| = 0, \\
+    0                   & \text{if } |C| = 0, \\\\
     \mathrm{RFCOnto}    & \text{otherwise.}
   \end{cases}$$
 
@@ -815,7 +815,7 @@ When the ontology contains no named classes, the denominator vanishes and the nu
 
 $$  \rho =
   \begin{cases}
-    0                   & \text{if } |C| = 0, \\
+    0                   & \text{if } |C| = 0, \\\\
     \mathrm{NOMOnto}    & \text{otherwise.}
   \end{cases}$$
 
@@ -843,7 +843,7 @@ The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ 
 **Defect-oriented**. Higher values of $\rho$ indicate that classes declare more direct property usages on average, signalling potential god-class patterns and increasing the maintenance burden of individual class definitions. In the complex representation, $a = \rho\cos\theta$ is the \emph{Systemic Debt} and
 $b = \rho\sin\theta$ is the \emph{Localised Debt}.
 
-#### Phase selection
+#### Phase selection ($\theta_{\mathrm{NOM}}$)
 
 $\mathrm{NOMOnto}$ is the arithmetic mean of $\{uprop(C_i)\}$, the direct property usage count per class, which is non-negative and has no natural upper bound. Applying Rule 1 Section *Selection of the Phase Component*, the **Coefficient of
 Variation** captures the orthogonal dimension:
@@ -863,6 +863,111 @@ The phase $\theta_{\mathrm{NOM}} = \arctan(\sigma_{\mathrm{uprop(C_i)}}/\mu_{\ma
 
 The magnitude $\rho$ quantifies the raw property-usage density of the ontology: the mean number of direct property usages declared per class. Low values (Score 5) indicate lean class definitions that rely on inheritance and shared properties rather than local accumulation; values growing beyond 8 (Score 1) reveal that the average class is burdened with an excessive number of direct property declarations, significantly increasing maintenance complexity. The phase $\theta_{\mathrm{NOM}}$ captures the relative heterogeneity of direct property usage counts across all named classes. A low $\theta_{\mathrm{NOM}}$ ($\theta_{\mathrm{NOM}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that property usage is uniformly distributed: all classes carry a similarly high number of direct property declarations, indicating a pervasive and systemic design pattern in which property overloading is not confined to specific classes but characterises the entire ontology, a global architectural issue requiring a systematic reduction of direct property usages through property inheritance and factoring. A high
 $\theta_{\mathrm{NOM}}$ ($\theta_{\mathrm{NOM}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small subset of classes that accumulate an excessive number of direct property usages, the classic god-class antipattern, while the majority of classes remain lean and focused: the property overloading is confined to identifiable nodes that can be resolved by targeted class decomposition and property redistribution without redesigning the broader schema. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the property-overloading problem is localised and amenable to surgical class-splitting on the identified god classes; a negative value signals systemic property bloat and triggers a global property-redistribution protocol to reduce direct usage density uniformly across the class population.
+
+### $Z_{WMC}$ -- Weighted Method per Class
+
+#### Description
+
+Measures the mean and dispersion of the total accumulated path lengths from leaf class to *owl:Thing* per leaf class, quantifying the average depth at which the ontology's terminal concepts are positioned across the inheritance hierarchy.
+
+
+#### Original Formula
+
+$$
+\rho = \mathrm{WMCOnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|}\; \sum_{j=1}^{N_i} \mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)}
+        {|C^{\mathrm{leaf}}|},
+$$
+
+where:
+
+* $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology.
+* $|C^{\mathrm{leaf}}|$ is the total number of leaf classes.
+* $path_j(C^{\mathrm{leaf}}_i)$ is the $j^{th}$ distinct path ($j = 1,\dots,N_i$) from leaf class $C^{\mathrm{leaf}}_i$ to *owl:Thing*.
+* $\mathrm{length}(path_j(C^{\mathrm{leaf}}_i))$ is the length of that path, measured as the number of edges.
+
+#### Natural domain of $\rho$
+
+Every leaf class has at least one direct path to *owl:Thing* with a length of at least 1. Therefore, the sum of path lengths for any leaf class $i$, $\sum_{j=1}^{N_i} \mathrm{length}(path_j(C^{\mathrm{leaf}}_i))$, is at least 1. Consequently, the arithmetic mean satisfies $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained in a perfectly flat ontology where pure single inheritance is used and every leaf class is a direct subclass of *owl:Thing* (each leaf having exactly one path of length 1). Values $\rho > 1$ indicate deeper hierarchies, the presence of multiple inheritance generating additional paths for leaf classes, or a combination of both. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular case ($|C^{\mathrm{leaf}}| = 0$)
+
+When the ontology contains no leaf classes (which implies the ontology has no named classes beyond *owl:Thing*), the denominator vanishes and the numerator is also zero, since there are no leaf classes to accumulate path lengths, producing the indeterminate form $0/0$. The undefined form $n/0$ with $n > 0$ cannot arise: a positive numerator requires at least one leaf class with a valid path to *owl:Thing*, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{WMC}} = 0$, so that $a = b = 0$:
+
+$$  \rho =
+  \begin{cases}
+    0                   & \text{if } |C^{\mathrm{leaf}}| = 0, \\\\
+    \mathrm{WMCOnto}    & \text{otherwise.}
+  \end{cases}$$
+
+Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 3.54$), correctly reflecting the complete absence of hierarchical depth and structural complexity to penalise. Automated pipelines should implement this guard explicitly to prevent indeterminate-form propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{WMC}} = \rho \cdot e^{\,i\,\theta_{\mathrm{WMC}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{WMC}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{WMC}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(15,\,11,\,8,\,5,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 10.61$ | $(7.78,\,10.61]$ | $(5.66,\,7.78]$ | $(3.54,\,5.66]$ | $\leq 3.54$ |
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that leaf classes are positioned on average further from *owl:Thing*, reflecting a deeper and more stratified hierarchy that reduces human understandability and increases the computational cost of inheritance-based reasoning. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{WMC}}$)
+
+Unlike metrics that consider only the deepest hierarchical branch, $\mathrm{WMCOnto}$ is defined as the arithmetic mean of the total accumulated path lengths per leaf class. Specifically, the structural contribution of the $i^{th}$ leaf class is the sum of the lengths of all its distinct paths to *owl:Thing*: $S_i = \sum_{j=1}^{N_i} \mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)$.
+
+Since every leaf class has at least one path of length $\geq 1$, it follows that $S_i \geq 1$ for all leaves, ensuring that the mean is reliably strictly positive ($\mu_S \geq 1$). Because this variable accumulates non-negative values and lacks a natural upper bound (growing as multiple inheritance and depth increase), Rule 1, from Section *Selection of the Phase Component*, applies. The **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{WMC}} = \arctan\!\left(\frac{\sigma_S}{\mu_S}\right),
+$$
+
+where $\sigma_S$ and $\mu_S$ are the standard deviation and arithmetic mean of the path-length sums $\{S_i\}$ computed over all leaf classes. This phase accurately reflects the structural dispersion of the ontology, heavily penalizing designs where hierarchical depth and multiple-inheritance complexity are highly unequal across terminal concepts.
+
+### Conditions for $\theta_{\mathrm{WMC}} = 0$
+
+The phase $\theta_{\mathrm{WMC}} = \arctan(\sigma_S/\mu_S)$, where $\sigma_S$ and $\mu_S$ are the standard deviation and arithmetic mean of the path-length sums ($\{S_i\}$) computed over all leaf classes, equals zero whenever $\sigma_S = 0$, that is, when every leaf class has an identical total accumulated path length. This arises in two structurally distinct situations: (i) the ontology contains exactly one leaf class, for which the standard deviation is zero by definition; (ii) all leaf classes share the exact same total sum of path lengths ($S_i = k$ for all $i$). The most practically relevant instance is $\rho = 1$, where every leaf class is a direct child of *owl:Thing* under pure single inheritance (each leaf having exactly one path of length 1, so $S_i = 1$), yielding a degenerate distribution with $\sigma_S = 0$. For $\rho > 1$, $\theta_{\mathrm{WMC}} = 0$ requires all leaf classes to accumulate the exact same total path length $k \geq 2$ across the taxonomy. This can occur either by all leaves residing at an identical depth in a perfectly balanced strict tree, or by accumulating equivalent length sums through symmetrical multiple-inheritance routes, a structurally uniform but increasingly unlikely configuration as the ontology grows deeper and more complex. Additionally, $\theta_{\mathrm{WMC}} = 0$ is assigned by convention in the singular case $|C^{\mathrm{leaf}}| = 0$.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw depth complexity of the ontology at the leaf level: the mean length path from each leaf class to *owl:Thing*. A value of $\rho = 1$ (Score 5) indicates a completely flat ontology where every leaf is a direct child of *owl:Thing*; values growing beyond 15 (Score 1) reveal that the average leaf class is embedded deep in a multi-level hierarchy, significantly increasing the cost of understanding and maintaining the ontology.
+The phase $\theta_{\mathrm{WMC}}$ captures the relative heterogeneity of sum depths across all leaf classes. A low $\theta_{\mathrm{WMC}}$ ($\theta_{\mathrm{WMC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all leaf classes are positioned at similar depths: the hierarchy is uniformly deep across all its branches, making the complexity a pervasive architectural property that requires a global flattening of the inheritance structure to resolve, no individual branch is the identifiable culprit. A high $\theta_{\mathrm{WMC}}$ ($\theta_{\mathrm{WMC}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small set of leaf classes positioned at exceptional depths while the majority of leaves reside at shallow levels: the depth complexity is confined to specific deep inheritance chains that can be resolved by targeted pruning of those branches without restructuring the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the depth problem is localised and amenable to surgical intervention on the identified deep branches; a negative value signals systemic over-stratification and triggers a global hierarchy-flattening protocol targeting the entire leaf population. When $z = 0$ (no leaf classes), the pipeline registers an optimal state and no refactoring action is warranted.
+
+\subsubsection{$Z_{WMC2}$ -- Weighted Method per Class 2}
+\label{ap:zwmc2}
+
+\paragraph{Description:}
+Measures the mean and dispersion of the number of distinct paths from each leaf class to \texttt{owl:Thing}, quantifying the degree to which the ontology departs from a pure single-inheritance tree at the leaf level through the accumulation of multiple-inheritance routes.
+
+\paragraph{Original Formula:}
+\begin{equation}\label{eq:zwmc2}
+\rho = \mathrm{WMCOnto2}
+ = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i}
+        {|C^{\mathrm{leaf}}|},
+\end{equation}
+
+\noindent
+where:
+\begin{itemize}
+  \item $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology.
+  \item $|C^{\mathrm{leaf}}|$ is the total number of leaf classes.
+  \item $N_i = \bigl|\{\,path_j(C^{\mathrm{leaf}}_i)\,\}\bigr|$ is the number of distinct paths from leaf class $C^{\mathrm{leaf}}_i$ to \texttt{owl:Thing} (i.e., the count of $j$ indices for that leaf).
+\end{itemize}
+
 
 ### $Z_{PRO}$ -- Properties Richness
 
