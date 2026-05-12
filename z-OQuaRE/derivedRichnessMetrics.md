@@ -69,7 +69,7 @@ These thresholds are obtained by multiplying the OQuaRE original percentage boun
 
 #### Phase Selection ($\theta_{\mathrm{PR}}$)
 
-$\mathrm{PROnto}$ is a global ratio bounded in $[0,1]$ that quantifies the overall proportion of taxonomic relationships relative to the total semantic footprint. To capture the structural dispersion of this balance across the ontology, we evaluate the distribution of the local property richness ratios, defined as $pr_i = sub(C_i) / (sub(C_i) + uprop(C_i))$ for each named class (assigning $pr_i = 0$ if a class has no subclasses or properties). Since the metric is based on a ratio where the distributional shape and the concentration profile of this balance across classes are diagnostically relevant, Rule 3 from Section *Selection of the Phase Component* applies. The Gini coefficient captures the orthogonal dimension:
+$\mathrm{PROnto}$ is a global ratio bounded in $[0,1]$ that quantifies the overall proportion of taxonomic relationships relative to the total semantic footprint. To capture the structural dispersion of this balance across the ontology, we evaluate the distribution of the local property richness ratios, defined as $pr_i = sub(C_i) / (sub(C_i) + uprop(C_i))$ for each named class (assigning $pr_i = 0$ if a class has no subclasses or properties). Since the metric is based on a ratio where the distributional shape and the concentration profile of this balance across classes are diagnostically relevant, Rule 3 from Section *Selection of the Phase Component* applies. The **Gini coefficient** captures the orthogonal dimension:
 
 $$
   \theta_{\mathrm{PR}} = \frac{\pi}{2}\,G_{\mathrm{pr}},
@@ -84,6 +84,107 @@ The phase $\theta_{\mathrm{PR}} = \frac{\pi}{2} G_{\mathrm{pr}}$, where $G_{\mat
 #### Interpretation
 
 The magnitude $\rho$ quantifies the raw taxonomic dominance of the ontology's relational space: the fraction of all relationships that correspond to subclass links as opposed to property usages. A value of $\rho = 1$ (Score 5) indicates that the ontology is purely taxonomic, all its relational structure is expressed through subclassing with no property usages, while $\rho = 0$ (Score 1) indicates a purely property-driven ontology with no subclass hierarchy at all. The phase $\theta_{\mathrm{PR}}$ captures the absolute heterogeneity of the per-class taxonomic ratio $r_i$ across all classes. A low $\theta_{\mathrm{PR}}$ ($\theta_{\mathrm{PR}} \rightarrow 0$), generating high *Effective Quality* ($a \approx \rho$), confirms that the balance between taxonomy and property usage is consistent throughout the ontology: all classes participate in the same relational style, whether predominantly taxonomic or predominantly property-driven, reflecting a coherent and uniform modelling approach. A high $\theta$ ($\theta \rightarrow \pi/2$), generating high Structural Noise ($b \approx \rho$), reveals that the global taxonomic ratio conceals a polarised modelling style: some classes are entirely taxonomy-driven while others rely exclusively on property usages, exposing an inconsistent authorship or a hybrid modelling approach in which different ontology regions follow incompatible design conventions. This inconsistency is invisible to the scalar score, which reports only the aggregate ratio regardless of how uniformly it is distributed across classes. For automated generation or refactoring pipelines, a positive net quality index ($Q_{\mathrm{qual}} = a - b > 0$) confirms that the modelling style is uniform and no structural harmonisation is needed; a negative value identifies dominant modelling polarisation and triggers a targeted style-harmonisation protocol to align the relational conventions across ontology regions.
+
+### $Z_{INR}$ -- Relationships per Class
+
+#### Description
+
+Measures the mean and dispersion of the number of subclass relationships per named class (including *owl:Thing*) across the entire ontology, quantifying the hierarchical connectivity density from the perspective of how richly each class participates in the inheritance graph as a parent node.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{INROnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) \;+\; |C^{root}|}
+        {|C^{\mathrm{thing}}|},
+$$
+
+where:
+
+* $C_i$ is the $i^th$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $sub(C_i)$ is the number of direct subclasses of class $C_i$.
+* $|C^{root}|$ is its total number of direct subclasses of *owl:Thing*.
+* $|C^{\mathrm{thing}}| = |C| + 1$ is the total number of classes including *owl:Thing*.
+
+### $Z_{INR}$ -- Relationships per Class
+
+#### Description
+
+Measures the mean and dispersion of the number of subclass relationships per named class (including *owl:Thing*) across the entire ontology, quantifying the hierarchical connectivity density from the perspective of how richly each class participates in the inheritance graph as a parent node.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{INROnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) + |C^{root}|}
+        {|C^{\mathrm{thing}}|},
+$$
+
+where:
+
+* $C_i$ is the $i^th$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $sub(C_i)$ is the number of direct subclasses of class $C_i$
+* $|C^{root}|$ is its total number of direct subclasses of *owl:Thing*.
+* $|C^{\mathrm{thing}}| = |C| + 1$ is the total number of classes including *owl:Thing*.
+
+#### Natural domain of $\rho$
+
+The natural domain of $\rho$ is evaluated strictly for non-empty ontologies containing at least one named class ($|C| \geq 1$). The simplest possible valid structure consists of exactly one named class inheriting directly from *owl:Thing*. In this minimal configuration, the named class has no subclasses ($\sum sub(C_i) = 0$), *owl:Thing* has exactly one subclass ($|C^{root}| = 1$), and the total number of classes evaluated in the denominator is two ($|C^{\mathrm{thing}}| = 2$), yielding $\rho = 1/2 = 0.5$. This establishes $\rho = 0.5$ as the absolute structural lower bound for any populated ontology.
+
+As the hierarchy grows under pure single inheritance (forming a strict tree), the total number of subclass edges is exactly $|C|$, yielding $\rho = |C| / (|C| + 1)$, which asymptotically approaches $1$ from below but never exceeds it. Values $\rho \geq 1$ are exclusively attained when multiple inheritance is introduced, increasing the total number of subclass edges beyond the number of named classes. The absolute zero ($\rho = 0$) is structurally impossible for any populated ontology and is strictly reserved for the singular empty case ($|C| = 0$). The natural domain for a non-empty ontology is therefore $\rho \in [0.5, +\infty)$.
+
+#### Singular and undefined cases ($0/0$ and $n/0$)
+
+Unlike most other ontology metrics where an empty taxonomy ($|C| = 0$) causes the denominator to vanish, $Z_{INR}$ avoids this mathematical singularity. When the ontology contains no named classes beyond *owl:Thing*, the numerator is exactly zero (no subclass relationships exist). However, the denominator is $|C| + 1 = 1$, representing *owl:Thing* itself.
+
+Therefore, the equation naturally evaluates to $0 / 1 = 0$. The indeterminate form $0/0$ and the undefined form $n/0$ cannot arise mathematically because the denominator is bounded safely above zero. The natural evaluation $\rho = 0$ correctly translates into $a = 0$ (yielding Score 5, $\leq 0.71$), properly reflecting the total absence of structural coupling to penalize. By convention to maintain phase space consistency, it is assigned $\theta_{\mathrm{INR}} = 0$.
+
+#### Complex representation
+$$
+  z_{\mathrm{INR}} = \rho \cdot e^{\,i\,\theta_{\mathrm{INR}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{INR}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{INR}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(1, 2, 4, 6)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $< 0.71$ | $[0.71, 1.41)$ | $[1.41, 2.83)$ | $[2.83, 4.24]$ | $\geq 4.24$ |
+
+#### Classification
+
+**Quality-oriented**. Higher values of $\rho$ indicate denser and more articulated subclass connectivity across the ontology, reflecting a richer taxonomic backbone that supports more expressive semantic organisation and knowledge graph traversal.
+
+#### Phase selection
+
+$\mathrm{INROnto}$ is the arithmetic mean of $sub(C_i) + |C^{root}|$, the direct subclass count per class. This distribution includes leaf classes, which contribute
+$sub(C_i) + |C^{root}| = 0$, and *owl:Thing*, which contributes its total number of root subclasses ($|C^{root}|$). Their inclusion is essential: leaf classes are a structural feature of the ontology and their zero contributions reflect genuine connectivity absence rather than missing data; excluding them would systematically overestimate connectivity uniformity by discarding the least-connected nodes. Since the mean $\mu_{sub(C_i) + |C^{root}|} > 0$ for any ontology with at least one non-leaf class, and $sub(C_i) + |C^{root}|$ has no natural upper bound,
+Rule 1 from Section*Selection of the Phase Component* applies. The **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{INR}}
+    = \arctan\!\left(\frac{\sigma_{RC}}{\mu_{RC}}\right),
+$$
+
+where $\sigma_{sub(C_i) + |C^{root}|}$ and $\mu_{sub(C_i) + |C^{root}|}$ are the standard deviation and mean of $\{sub(C_i) + |C^{root}|}$ over all classes. The CV is scale-invariant and well-defined even when many classes have $sub(C_i) + |C^{root}| = 0$, since $\arctan$ is bounded in
+$[0, \pi/2]$ regardless of how large the ratio $\sigma/\mu$ becomes.
+In practice, ontologies with a high proportion of leaf classes will exhibit
+large CV values and therefore large $\theta$, correctly reflecting that
+connectivity is concentrated in few branching nodes — a structural property
+invisible to the scalar score but directly encoded in the phase.
+
+#### Conditions for $\theta_{\mathrm{INR}} = 0$
+
+The phase $\theta_{\mathrm{INR}} = \arctan(\sigma_{\mathrm{sub}}/\mu_{\mathrm{sub}})$ equals zero whenever the standard deviation of the subclass counts ($\sigma_{\mathrm{sub}}$), evaluated over all classes including *owl:Thing*, is exactly zero. This requires every class in the ontology to have the exact same number of direct subclasses.
+
+In a valid, finite OWL ontology structured as a Directed Acyclic Graph (DAG), there must always be terminal leaf classes that have exactly zero subclasses. For the variance to be zero ($\sigma_{\mathrm{sub}} = 0$), *all* classes in the ontology would also need to have zero subclasses. However, if there are any named classes present ($|C| \geq 1$), *owl:Thing* is mathematically forced to have at least one direct subclass ($|C^{root}| \geq 1$), creating an immediate and unavoidable statistical inequality between the root and the leaves. Therefore, achieving $\theta_{\mathrm{INR}} = 0$ is structurally impossible for any populated ontology. It strictly occurs only in the singular case ($|C| = 0$), where *owl:Thing* is the sole concept in the system, trivially yielding $0$ subclasses and a degenerate distribution with $\sigma_{\mathrm{sub}} = 0$.
 
 ### $Z_{RR}$ -- Relationship Richness
 
