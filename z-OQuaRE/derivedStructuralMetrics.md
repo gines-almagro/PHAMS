@@ -494,9 +494,11 @@ The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is app
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 | :-: | :-: | :-: | :-: | :-: |
-| $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
+| $\geq 3.54$ | $(3.54,\,1.77]$ | $(1.77,\,1.18]$ | $(1.18,\,0.88]$ | $ < 0.88$ |
 
-These thresholds are obtained by applying $\rho/\sqrt{2}$ to the corrected direct-value scale of (Tibaut and Guerra de Oliveira, 2022) ($>8$, $(6,8]$, $(4,6]$, $(2,4]$, $[1,2]$): the upper boundary of Score 5 corresponds to $2/\sqrt{2} = \sqrt{2} \approx 1.41$, which is the equivalence value of the structural minimum $\rho = 2$.
+These thresholds are obtained by applying $1/\sqrt{2}$ to the inverse-value
+scale of ($\leq 0.2$, $(0.2, 0.4]$, $(0.4, 0.6]$, $(0.6, 0.8]$, $> 0.8$).
+
 
 #### Classification
 
@@ -668,13 +670,14 @@ $$
 
 #### Scaling Function
 
-The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the OQuaRE scoring thresholds, which are inherited from $\mathrm{CBOOnto}$ given that both metrics share the same domain structure and unit of measurement:
+The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the corrected scoring thresholds:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 | :-: | :-: | :-: | :-: | :-: |
-| $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
+| $\geq 3.54$ | $(3.54,\,1.77]$ | $(1.77,\,1.18]$ | $(1.18,\,0.88]$ | $< 0.88$ |
 
-These thresholds are obtained by multiplying the direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$. Since $\rho < 1$ under pure single inheritance for any finite ontology, the equivalence value $\rho/\sqrt{2} < 1/\sqrt{2} \approx 0.707$ falls within Score 5 ($\leq 1.41$), correctly reflecting that a near-single-inheritance structure is the least harmful state for this metric.
+These thresholds are obtained by applying $1/\sqrt{2}$ to the inverse-value
+scale of ($\leq 0.2$, $(0.2, 0.4]$, $(0.4, 0.6]$, $(0.6, 0.8]$, $> 0.8$).
 
 #### Classification
 

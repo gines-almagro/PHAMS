@@ -23,8 +23,7 @@ $$
 where:
 
 * $C_i$ is the $i$-th named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
-* $sub(C_i)$ is the number of direct subclasses of class $C_i$ (a property from the table 7).
-* $C^{\mathrm{thing}}$ denotes *owl:Thing*, and $sub(C^{\mathrm{thing}})$ is its number of direct subclasses.
+* $sub(C_i)$ is the number of direct subclasses of class $C_i$.
 * $uprop(C_i)$ is the number of direct properties (both object and datatype) used by class $C_i$.
 
 #### Natural domain of $\rho$
@@ -42,6 +41,31 @@ $$  \rho =
   \end{cases}$$
 
 Automated pipelines must explicitly implement this guard to catch empty taxonomies or entirely sterile conceptual spaces, preventing indeterminate-form propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{PR}} = \rho \cdot e^{\,i\,\theta_{\mathrm{PR}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{PR}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{PR}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct values of $\rho$
+before entering the scoring thresholds:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $\leq 0.14$ | $(0.14,\,0.28]$ | $(0.28,\,0.42]$ | $(0.42,\,0.57]$ | $>0.57$ |
+
+These thresholds are obtained by multiplying the OQuaRE original percentage boundaries (0, 0.2, 0.4, 0.6, 0.8) by $\cos(45°) = 1/\sqrt{2}$.
+
+#### Classification
+
+**Quality-oriented**. Higher values of $\rho$ indicate that the ontology's relational space is predominantly structured through subclass relationships, reflecting a well-developed taxonomic backbone relative to the degree of semantic enrichment through properties.
 
 #### Phase Selection ($\theta_{\mathrm{PR}}$)
 
