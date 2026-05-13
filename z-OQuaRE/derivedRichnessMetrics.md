@@ -162,29 +162,113 @@ direct-value boundaries $(1, 2, 4, 6)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 **Quality-oriented**. Higher values of $\rho$ indicate denser and more articulated subclass connectivity across the ontology, reflecting a richer taxonomic backbone that supports more expressive semantic organisation and knowledge graph traversal.
 
-#### Phase selection
+#### Phase selection $\theta_{\mathrm{INR}}$
 
 $\mathrm{INROnto}$ is the arithmetic mean of $sub(C_i) + |C^{root}|$, the direct subclass count per class. This distribution includes leaf classes, which contribute
 $sub(C_i) + |C^{root}| = 0$, and *owl:Thing*, which contributes its total number of root subclasses ($|C^{root}|$). Their inclusion is essential: leaf classes are a structural feature of the ontology and their zero contributions reflect genuine connectivity absence rather than missing data; excluding them would systematically overestimate connectivity uniformity by discarding the least-connected nodes. Since the mean $\mu_{sub(C_i) + |C^{root}|} > 0$ for any ontology with at least one non-leaf class, and $sub(C_i) + |C^{root}|$ has no natural upper bound,
-Rule 1 from Section*Selection of the Phase Component* applies. The **Coefficient of Variation** captures the orthogonal dimension:
+Rule 1 from Section *Selection of the Phase Component* applies. The **Coefficient of Variation** captures the orthogonal dimension:
 
 $$
   \theta_{\mathrm{INR}}
-    = \arctan\!\left(\frac{\sigma_{RC}}{\mu_{RC}}\right),
+    = \arctan\!\left(\frac{\sigma_{sub(C_i) + |C^{root}|}}{\mu_{sub(C_i) + |C^{root}|}}\right),
 $$
 
-where $\sigma_{sub(C_i) + |C^{root}|}$ and $\mu_{sub(C_i) + |C^{root}|}$ are the standard deviation and mean of $\{sub(C_i) + |C^{root}|}$ over all classes. The CV is scale-invariant and well-defined even when many classes have $sub(C_i) + |C^{root}| = 0$, since $\arctan$ is bounded in
-$[0, \pi/2]$ regardless of how large the ratio $\sigma/\mu$ becomes.
-In practice, ontologies with a high proportion of leaf classes will exhibit
-large CV values and therefore large $\theta$, correctly reflecting that
-connectivity is concentrated in few branching nodes — a structural property
-invisible to the scalar score but directly encoded in the phase.
+where $\sigma_{sub(C_i) + |C^{root}|}$ and $\mu_{sub(C_i) + |C^{root}|}$ are the standard deviation and mean of $sub(C_i) + |C^{root}|$ over all classes. The CV is scale-invariant and well-defined even when many classes have $sub(C_i) + |C^{root}| = 0$, since $\arctan$ is bounded in $[0, \pi/2]$ regardless of how large the ratio $\sigma/\mu$ becomes. In practice, ontologies with a high proportion of leaf classes will exhibit large CV values and therefore large $\theta$, correctly reflecting that
+connectivity is concentrated in few branching nodes, a structural property invisible to the scalar score but directly encoded in the phase.
 
 #### Conditions for $\theta_{\mathrm{INR}} = 0$
 
-The phase $\theta_{\mathrm{INR}} = \arctan(\sigma_{\mathrm{sub}}/\mu_{\mathrm{sub}})$ equals zero whenever the standard deviation of the subclass counts ($\sigma_{\mathrm{sub}}$), evaluated over all classes including *owl:Thing*, is exactly zero. This requires every class in the ontology to have the exact same number of direct subclasses.
+The phase $\theta_{\mathrm{INR}}$ equals zero whenever the standard deviation of the subclass counts ($\sigma_{sub(C_i) + |C^{root}|}$), evaluated over all classes including *owl:Thing*, is exactly zero. This requires every class in the ontology to have the exact same number of direct subclasses. In a valid, finite OWL ontology structured as a Directed Acyclic Graph (DAG), there must always be terminal leaf classes that have exactly zero subclasses. For the variance to be zero ($\sigma_{sub(C_i) + |C^{root}|} = 0$), *all* classes in the ontology would also need to have zero subclasses. However, if there are any named classes present ($|C| \geq 1$), *owl:Thing* is mathematically forced to have at least one direct subclass ($|C^{root}| \geq 1$), creating an immediate and unavoidable statistical inequality between the root and the leaves. Therefore, achieving $\theta_{\mathrm{INR}} = 0$ is structurally impossible for any populated ontology. It strictly occurs only in the singular case ($|C| = 0$), where *owl:Thing* is the sole concept in the system, trivially yielding $0$ subclasses and a degenerate distribution with $\sigma_{\mathrm{sub(C_i) + |C^{root}|}} = 0$.
 
-In a valid, finite OWL ontology structured as a Directed Acyclic Graph (DAG), there must always be terminal leaf classes that have exactly zero subclasses. For the variance to be zero ($\sigma_{\mathrm{sub}} = 0$), *all* classes in the ontology would also need to have zero subclasses. However, if there are any named classes present ($|C| \geq 1$), *owl:Thing* is mathematically forced to have at least one direct subclass ($|C^{root}| \geq 1$), creating an immediate and unavoidable statistical inequality between the root and the leaves. Therefore, achieving $\theta_{\mathrm{INR}} = 0$ is structurally impossible for any populated ontology. It strictly occurs only in the singular case ($|C| = 0$), where *owl:Thing* is the sole concept in the system, trivially yielding $0$ subclasses and a degenerate distribution with $\sigma_{\mathrm{sub}} = 0$.
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw subclass connectivity density: the mean number of direct children per class across the entire ontology, explicitly including *owl:Thing*. Because $Z_{INR}$ is a *Quality-oriented* metric, higher values are rewarded as they indicate a denser, more articulated taxonomic backbone. Under pure single inheritance, $\rho$ asymptotically approaches $1$ from below, which maps to the lower end of the scale (Score 1 or 2), reflecting a basic, unarticulated tree structure. The absolute minimum $\rho = 0$ (Score 1) correctly identifies the complete absence of hierarchical organisation in an empty ontology. To attain higher quality scores (e.g., Score 5, requiring $\rho \geq 6$), the ontology must be densely connected, heavily utilizing multiple inheritance to enrich its semantic organisation.
+
+The phase $\theta_{\mathrm{INR}}$ captures the relative heterogeneity of child counts across all classes via the coefficient of variation. A low $\theta_{\mathrm{INR}}$ (approaching the theoretical minimum), generating high *Effective Quality* ($a \approx \rho$), confirms that subclass connectivity is uniformly distributed: intermediate classes contribute evenly to the mean child count. This means no individual class acts as an over-broad hub concentrating the majority of the ontology's branching, the hierarchical richness is genuinely pervasive and consistent throughout the taxonomy. Conversely, a high $\theta_{\mathrm{INR}}$ ($\theta_{\mathrm{INR}} \rightarrow \pi/2$), generating high *Structural Noise* ($b \approx \rho$), reveals that the mean connectivity is artificially inflated by a small set of hub classes (often *owl:Thing* or a few top-level concepts) with massive numbers of direct children, while the vast majority of classes are sterile leaves. The ontology exhibits star-like local patterns in which specific nodes act as over-generalised aggregators. This concentrated richness is structurally fragile and semantically uneven, even if the scalar mean $\rho$ appears favourable.
+
+For automated generation and refactoring algorithms, a positive net quality index ($Q_{\mathrm{qual}} = a - b > 0$) confirms that the subclass connectivity is genuinely and uniformly distributed throughout the ontology, requiring no structural intervention. A negative value ($Q_{\mathrm{qual}} < 0$) identifies an unhealthy concentration of connectivity, triggering a targeted decomposition protocol to redistribute branching from shallow hub classes towards a deeper, more organically balanced hierarchy.
+
+### $Z_{AR}$ -- Attribute Richness
+
+#### Description
+
+Measures the average attribute richness of the ontology's classes, quantifying how extensively each class is characterized by being the domain of properties. A higher value indicates that classes are more densely described with properties, reflecting greater semantic detail in the modeled domain.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{AROnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} att(C_i)}
+        {|C|},
+$$
+
+where:
+
+* $C_i$ is the $i^{th}$ named class in the ontology, excluding *owl:Thing*.
+* $att(C_i)$ is the number of times class $C_i$ appears as a domain (either explicitly asserted or inferred) of an object or datatype property.
+* $|C|$ is the total number of named classes.
+
+### Natural domain of $\rho$
+
+The number of times a class acts as a property domain ($att(C_i)$) is a non-negative integer. Therefore, the numerator is non-negative ($\sum att(C_i) \geq 0$). Since the denominator evaluates the total number of named classes ($|C|$), the arithmetic mean satisfies $\rho \geq 0$ natively whenever the formula is mathematically defined. The minimum $\rho = 0$ is attained when no named class in the ontology acts as the domain for any property ($\sum att(C_i) = 0$), representing a conceptual model entirely devoid of property-based semantic characterization. Values $\rho > 0$ indicate the presence of attribute definitions, with the metric growing unbounded as classes accumulate a higher average number of properties. The natural domain is therefore $\rho \in [0, +\infty)$.
+
+### Singular and undefined cases ($0/0$ and $n/0$)
+
+When the ontology contains no named classes beyond *owl:Thing* ($|C| = 0$), the denominator vanishes. Simultaneously, the numerator is exactly zero because there are no classes available to assert property domains, producing the indeterminate form $0/0$. The undefined form $n/0$ with $n > 0$ cannot arise under any circumstance: a strictly positive numerator requires at least one named class to act as a property domain, which simultaneously guarantees a strictly positive denominator ($|C| \geq 1$). By convention, in the empty singular case where the denominator evaluates to zero, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{AR}} = 0$, so that $a = b = 0$:
+
+$$  \rho =
+  \begin{cases}
+    0               & \text{if } |C| = 0, \\\\
+    \mathrm{AROnto} & \text{otherwise.}
+  \end{cases}$$
+
+Entering $a = 0$ into the scoring function yields Score 1 ($\leq 1.41$). Since $Z_{AR}$ rewards attribute richness, a score of 1 correctly penalizes the complete absence of semantic descriptions. Automated pipelines must explicitly implement this guard to catch empty taxonomies and prevent indeterminate-form propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{AR}} = \rho \cdot e^{\,i\,\theta_{\mathrm{AR}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{AR}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{AR}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the scoring thresholds, obtained by multiplying the OQuaRE boundaries $(2,4,6,8)$, expressed as decimals, by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $\leq 1.41$ | $(1.41, 2.83]$ | $(2.83, 4.24]$ | $(4.24, 5.66]$ | $> 5.66$ |
+
+
+#### Classification
+
+*Quality-oriented*. Higher values of $\rho$ indicate greater formal precision: more OWL restriction axioms constrain class membership across the ontology, improving the expressivity and inferential power of the knowledge representation.
+
+#### Phase selection $\theta_{\mathrm{AR}}$
+
+$\mathrm{AROnto}$ is the arithmetic mean of $\{att(C_i)\}$, the restriction count per class, which is non-negative and has no natural upper bound. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{AR}}
+    = \arctan\!\left(\frac{\sigma_{att(C_i)}}{\mu_{att(C_i)}}\right),
+$$
+
+where $\sigma_{att(C_i)}$ and $\mu_{att(C_i)}$ are the standard deviation and mean of $\{att(C_i)\}$ over all named classes. Classes with no restrictions contribute $att(C_i) = 0$ and must be included in the computation: their absence of formal constraints is a structural property of the ontology, not missing data, and their exclusion would overestimate the uniformity of constraint coverage.
+
+### Conditions for $\theta_{\mathrm{AR}} = 0$
+
+The phase $\theta_{\mathrm{AR}} = \arctan(\sigma_{att(C_i)}/\mu_{att(C_i)})$, computed over all named classes, equals zero whenever the standard deviation of the attribute counts ($\sigma_{att(C_i)}$) is exactly zero. This implies perfect structural equality, meaning every named class acts as a property domain the exact same number of times. This arises structurally in two situations: (i) the ontology contains exactly one named class, for which the variance is zero by definition; (ii) all named classes share the exact same number of attributes ($att(C_i) = k$ for all $i$). The most practically relevant instance is $\rho = 0$, where no class possesses any attributes ($k = 0$), yielding a degenerate distribution. For values $\rho > 0$, achieving $\theta_{\mathrm{AR}} = 0$ requires every single class in the ontology to be characterized by the exact same number of properties ($k \geq 1$), an artificially uniform configuration that becomes highly improbable in real-world ontologies as the domain grows in size and complexity. Additionally, $\theta_{\mathrm{AR}} = 0$ is assigned by convention in the singular indeterminate case ($|C| = 0$).
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw attribute richness: the mean number of property domains asserted per named class across the ontology. Because $Z_{AR}$ is a *Quality-oriented* metric, higher values are rewarded as they indicate a more comprehensively described conceptual model. The absolute minimum $\rho = 0$ (Score 1) correctly identifies the complete absence of property-based semantic characterization, reflecting an ontology that relies entirely on taxonomic structure. To attain higher quality scores (e.g., Score 5, requiring a scaled value $> 5.66$), the ontology must feature a high density of attribute definitions, extensively utilizing object and datatype properties to enrich the semantic detail of its concepts.
+
+The phase $\theta_{\mathrm{AR}}$ captures the relative heterogeneity of attribute counts across all named classes via the coefficient of variation. A low $\theta_{\mathrm{AR}}$ (approaching the theoretical minimum), generating high *Effective Quality* ($a \approx \rho$), confirms that attribute definitions are uniformly distributed: classes contribute evenly to the mean property count. This means no individual concept acts as an over-burdened "God Class" concentrating the majority of the ontology's properties, the semantic richness is genuinely pervasive and consistent throughout the domain model. Conversely, a high $\theta_{\mathrm{AR}}$ ($\theta_{\mathrm{AR}} \rightarrow \pi/2$), generating high *Structural Noise* ($b \approx \rho$), reveals that the mean attribute richness is artificially inflated by a small set of monolithic classes with massive numbers of properties, while the vast majority of classes remain completely sterile, acting only as structural taxonomic nodes. The ontology exhibits an imbalanced design where specific concepts act as over-centralized data containers. This concentrated richness indicates poor cohesion and uneven semantic granularity, even if the scalar mean $\rho$ appears favourable.
+
+For automated generation and refactoring algorithms, a positive net quality index ($Q_{\mathrm{qual}} = a - b > 0$) confirms that the property definitions are genuinely and uniformly distributed throughout the ontology, requiring no structural intervention. A negative value ($Q_{\mathrm{qual}} < 0$) identifies an unhealthy concentration of attributes, triggering a targeted decomposition protocol (such as Extract Class refactoring) to redistribute properties from monolithic hub classes into more cohesive, granularly defined concepts.
 
 ### $Z_{RR}$ -- Relationship Richness
 
