@@ -10,7 +10,7 @@
 
 #### Description
 
-Measures the mean and dispersion of the number of properties and superclass relationships directly accessible from each class, quantifying the average interface complexity of the ontology's classes as experienced by a reasoner or application traversing the inheritance graph.
+Measures the mean and dispersion of the number of asserted properties and superclass relationships directly accessible from each class, quantifying the average interface complexity of the ontology's classes as experienced by a reasoner or application traversing the inheritance graph.
 
 #### Original Formula
 
@@ -93,29 +93,29 @@ indicates that the mean is driven by a small set of bottleneck classes with exce
 
 #### Description
 
-Measures the mean and dispersion of the number of direct property usages per class, quantifying the average density with which classes employ object and datatype properties at the instance level, independently of the properties inherited through superclass relationships.
+Measures the mean and dispersion of the number of direct property asserted per class, quantifying the average density with which classes employ object and datatype properties at the instance level, independently of the properties inherited through superclass relationships.
 
 #### Original Formula
 
 $$
 \rho = \mathrm{NOMOnto}
- = \frac{\displaystyle\sum_{i=1}^{|C|} uprop(C_i)}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} prop(C_i)}
         {|C|},
 $$
 
 where:
 
 * $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
-* $uprop(C_i)$ is the number of direct properties (object and datatype) used by named class $C_i$.
+* $prop(C_i)$ is the number of direct asserted properties (object and datatype) by named class $C_i$.
 * $|C|$ is the total number of named classes, without *owl:Thing*.
 
 #### Natural domain of $\rho$
 
-The number of direct property usages for any class is non-negative, meaning $|UPC_i| \geq 0$ for all $i$. Consequently, the arithmetic mean satisfies $\rho \geq 0$ whenever the formula is defined. The minimum $\rho = 0$ is attained when named class in the ontology has not any direct property usages. Values $\rho > 0$ indicate the assertion of properties across some fraction of the classes. The natural domain is therefore $\rho \in [0, +\infty)$.
+The number of direct asserted property for any class is non-negative, meaning $prop(C_i) \geq 0$ for all $i$. Consequently, the arithmetic mean satisfies $\rho \geq 0$ whenever the formula is defined. The minimum $\rho = 0$ is attained when named class in the ontology has not any direct property usages. Values $\rho > 0$ indicate the assertion of properties across some fraction of the classes. The natural domain is therefore $\rho \in [0, +\infty)$.
 
 #### Singular case ($|C| = 0$)
 
-When the ontology contains no named classes, the denominator vanishes and the numerator is also zero, since there are no classes to accumulate property usages, producing the indeterminate form $0/0$. The undefined form $n/0$ with $n > 0$ cannot arise: a positive numerator requires at least one class to assert a property, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{NOM}} = 0$, so that $a = b = 0$:
+When the ontology contains no named classes, the denominator vanishes and the numerator is also zero, since there are no classes to accumulate asserted properties, producing the indeterminate form $0/0$. The undefined form $n/0$ with $n > 0$ cannot arise: a positive numerator requires at least one class to assert a property, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{NOM}} = 0$, so that $a = b = 0$:
 
 $$  \rho =
   \begin{cases}
@@ -144,28 +144,28 @@ The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ 
 
 #### Classification
 
-**Defect-oriented**. Higher values of $\rho$ indicate that classes declare more direct property usages on average, signalling potential god-class patterns and increasing the maintenance burden of individual class definitions. In the complex representation, $a = \rho\cos\theta$ is the \emph{Systemic Debt} and
-$b = \rho\sin\theta$ is the \emph{Localised Debt}.
+**Defect-oriented**. Higher values of $\rho$ indicate that classes declare more direct asserted properties on average, signalling potential god-class patterns and increasing the maintenance burden of individual class definitions. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and
+$b = \rho\sin\theta$ is the *Localised Debt*.
 
 #### Phase selection ($\theta_{\mathrm{NOM}}$)
 
-$\mathrm{NOMOnto}$ is the arithmetic mean of $\{uprop(C_i)\}$, the direct property usage count per class, which is non-negative and has no natural upper bound. Applying Rule 1 Section *Selection of the Phase Component*, the **Coefficient of
+$\mathrm{NOMOnto}$ is the arithmetic mean of $\{prop(C_i)\}$, the direct asserted properties count per class, which is non-negative and has no natural upper bound. Applying Rule 1 Section *Selection of the Phase Component*, the **Coefficient of
 Variation** captures the orthogonal dimension:
 
 $$
   \theta_{\mathrm{NOM}}
-    = \arctan\!\left(\frac{\sigma_{\mathrm{uprop(C)}}}{\mu_{\mathrm{uprop(C)}}}\right),
+    = \arctan\!\left(\frac{\sigma_{\mathrm{prop(C)}}}{\mu_{\mathrm{prop(C)}}}\right),
 $$
 
-where $\sigma_{\mathrm{uprop(C)}}$ and $\mu_{\mathrm{uprop(C)}}$ are the standard deviation and mean of $\{uprop(C_i)\}$ over all named classes. The CV is scale-invariant: two ontologies whose classes share the same relative distribution of property usage counts yield the same $\theta$ regardless of absolute ontology size or total property usage count. Normalised variance is not used because $\mu_{\mathrm{uprop(C)}}$ has no natural upper bound, which is the condition required by Rule 4.
+where $\sigma_{\mathrm{prop(C)}}$ and $\mu_{\mathrm{prop(C)}}$ are the standard deviation and mean of $\{prop(C_i)\}$ over all named classes. The CV is scale-invariant: two ontologies whose classes share the same relative distribution of property usage counts yield the same $\theta$ regardless of absolute ontology size or total property usage count. Normalised variance is not used because $\mu_{\mathrm{prop(C)}}$ has no natural upper bound, which is the condition required by Rule 4.
 
 #### Conditions for $\theta_{\mathrm{NOM}} = 0$
 
-The phase $\theta_{\mathrm{NOM}} = \arctan(\sigma_{\mathrm{uprop(C_i)}}/\mu_{\mathrm{uprop(C_i)}})$, where $\sigma_{\mathrm{uprop(C_i)}}$ and $\mu_{\mathrm{uprop(C_i)}}$ are computed over all named classes, equals zero whenever $\sigma_{\mathrm{uprop(C_i)}} = 0$, that is, when every class has an identical number of direct property usages. This arises in two structurally distinct situations: (i) the ontology contains exactly one class, for which the standard deviation is zero by definition; (ii) all classes share the exact same number of properties ($uprop(C_i) = k$ for all $i$). The most practically relevant instance is $\rho = 0$, where every class has zero property usages, yielding a degenerate distribution with $\sigma_{\mathrm{uprop(C_i)}} = 0$. For $\rho > 0$, $\theta_{\mathrm{NOM}} = 0$ requires all classes to share a common property count $k \geq 1$, a structurally uniform but increasingly unlikely configuration as the ontology grows. Additionally, $\theta_{\mathrm{NOM}} = 0$ is assigned by convention in the singular case $|C| = 0$.
+The phase $\theta_{\mathrm{NOM}}, where $\sigma_{\mathrm{prop(C_i)}}$ and $\mu_{\mathrm{prop(C_i)}}$ are computed over all named classes, equals zero whenever $\sigma_{\mathrm{prop(C_i)}} = 0$, that is, when every class has an identical number of direct property usages. This arises in two structurally distinct situations: (i) the ontology contains exactly one class, for which the standard deviation is zero by definition; (ii) all classes share the exact same number of properties ($prop(C_i) = k$ for all $i$). The most practically relevant instance is $\rho = 0$, where every class has zero asserted property, yielding a degenerate distribution with $\sigma_{\mathrm{prop(C_i)}} = 0$. For $\rho > 0$, $\theta_{\mathrm{NOM}} = 0$ requires all classes to share a common property count $k \geq 1$, a structurally uniform but increasingly unlikely configuration as the ontology grows. Additionally, $\theta_{\mathrm{NOM}} = 0$ is assigned by convention in the singular case $|C| = 0$.
 
 #### Interpretation
 
-The magnitude $\rho$ quantifies the raw property-usage density of the ontology: the mean number of direct property usages declared per class. Low values (Score 5) indicate lean class definitions that rely on inheritance and shared properties rather than local accumulation; values growing beyond 8 (Score 1) reveal that the average class is burdened with an excessive number of direct property declarations, significantly increasing maintenance complexity. The phase $\theta_{\mathrm{NOM}}$ captures the relative heterogeneity of direct property usage counts across all named classes. A low $\theta_{\mathrm{NOM}}$ ($\theta_{\mathrm{NOM}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that property usage is uniformly distributed: all classes carry a similarly high number of direct property declarations, indicating a pervasive and systemic design pattern in which property overloading is not confined to specific classes but characterises the entire ontology, a global architectural issue requiring a systematic reduction of direct property usages through property inheritance and factoring. A high
+The magnitude $\rho$ quantifies the raw asserted property density of the ontology: the mean number of direct property declared per class. Low values (Score 5) indicate lean class definitions that rely on inheritance and shared properties rather than local accumulation; values growing beyond 8 (Score 1) reveal that the average class is burdened with an excessive number of direct property declarations, significantly increasing maintenance complexity. The phase $\theta_{\mathrm{NOM}}$ captures the relative heterogeneity of direct property usage counts across all named classes. A low $\theta_{\mathrm{NOM}}$ ($\theta_{\mathrm{NOM}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that property usage is uniformly distributed: all classes carry a similarly high number of direct property declarations, indicating a pervasive and systemic design pattern in which property overloading is not confined to specific classes but characterises the entire ontology, a global architectural issue requiring a systematic reduction of direct property usages through property inheritance and factoring. A high
 $\theta_{\mathrm{NOM}}$ ($\theta_{\mathrm{NOM}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small subset of classes that accumulate an excessive number of direct property usages, the classic god-class antipattern, while the majority of classes remain lean and focused: the property overloading is confined to identifiable nodes that can be resolved by targeted class decomposition and property redistribution without redesigning the broader schema. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the property-overloading problem is localised and amenable to surgical class-splitting on the identified god classes; a negative value signals systemic property bloat and triggers a global property-redistribution protocol to reduce direct usage density uniformly across the class population.
 
 ### $Z_{WMC}$ -- Weighted Method per Class
