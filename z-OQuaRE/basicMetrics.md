@@ -76,7 +76,7 @@ $i^{th}$ named leaf class in the ontology
 
 ## Path ($path_j(C^{leaf}_i)$)
 
-j^{th}$ path from the $i^{th}$ leaf class to *owl:Thing*
+$j^{th}$ path from the $i^{th}$ leaf class to *owl:Thing*
 
 ### Properties
 
