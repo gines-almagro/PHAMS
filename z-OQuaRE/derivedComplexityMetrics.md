@@ -16,7 +16,7 @@ Measures the mean and dispersion of the number of asserted properties and superc
 
 $$
 \rho = \mathrm{RFCOnto}
- = \frac{\displaystyle\sum_{i=1}^{|C|} (prop(C_i) \;+\; sup(C_i))}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} (prop(C_i) + sup(C_i))}
         {|C|},
 $$
 
@@ -57,7 +57,7 @@ $$
 
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
 before entering the scoring thresholds, obtained by multiplying the OQuaRE
-direct-value boundaries $(12,\,8,\,6,\,3,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+direct-value boundaries $(12,8,6,3)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 | :-: | :-: | :-: | :-: | :-: |
@@ -75,7 +75,7 @@ $\mathrm{RFCOnto}$ is the arithmetic mean of the per-class accessibility footpri
 
 $$
   \theta_{\mathrm{RFC}}
-    = \arctan\!\left(\frac{\sigma_{\mathrm{prop(C_i) + sup(C_i)}}}{\mu_{\mathrm{prop(C_i) + sup(C_i)}}}\right),
+    = \arctan\left(\frac{\sigma_{\mathrm{prop(C_i) + sup(C_i)}}}{\mu_{\mathrm{prop(C_i) + sup(C_i)}}}\right),
 $$
 
 where $\sigma_{\mathrm{prop(C_i) + sup(C_i)}}$ and $\mu_{\mathrm{prop(C_i) + sup(C_i)}}$ are the standard deviation and mean of $\{prop(C_i) + sup(C_i)\}$ over all named classes, excluding *owl:Thing*, which does not contribute to it. The CV is scale-invariant: two ontologies whose classes share the same relative distribution of accessibility footprints yield the same $\theta$ regardless of absolute ontology size. Normalised variance is not used because $prop(C_i) + sup(C_i)$ has no natural upper bound, which is the condition required by Rule 4.
@@ -136,7 +136,7 @@ $$
 
 #### Scaling Function
 
-The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the scoring thresholds, obtained by multiplying the OQuaRE direct-value boundaries $(8,\,6,\,4,\,2,\,0)$ by $\cos(45°) = 1/\sqrt{2}$:
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the scoring thresholds, obtained by multiplying the OQuaRE direct-value boundaries $(8,6,4,2)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 | :-: | :-: | :-: | :-: | :-: |
@@ -154,7 +154,7 @@ Variation** captures the orthogonal dimension:
 
 $$
   \theta_{\mathrm{NOM}}
-    = \arctan\!\left(\frac{\sigma_{\mathrm{prop(C)}}}{\mu_{\mathrm{prop(C)}}}\right),
+    = \arctan\left(\frac{\sigma_{\mathrm{prop(C)}}}{\mu_{\mathrm{prop(C)}}}\right),
 $$
 
 where $\sigma_{\mathrm{prop(C)}}$ and $\mu_{\mathrm{prop(C)}}$ are the standard deviation and mean of $\{prop(C_i)\}$ over all named classes. The CV is scale-invariant: two ontologies whose classes share the same relative distribution of property usage counts yield the same $\theta$ regardless of absolute ontology size or total property usage count. Normalised variance is not used because $\mu_{\mathrm{prop(C)}}$ has no natural upper bound, which is the condition required by Rule 4.
@@ -220,7 +220,7 @@ $$
 
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
 before entering the scoring thresholds, obtained by multiplying the OQuaRE
-direct-value boundaries $(15,\,11,\,8,\,5,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+direct-value boundaries $(15,11,8,5)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 | :-: | :-: | :-: | :-: | :-: |
@@ -232,12 +232,12 @@ direct-value boundaries $(15,\,11,\,8,\,5,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 #### Phase selection ($\theta_{\mathrm{WMC}}$)
 
-Unlike metrics that consider only the deepest hierarchical branch, $\mathrm{WMCOnto}$ is defined as the arithmetic mean of the total accumulated path lengths per leaf class. Specifically, the structural contribution of the $i^{th}$ leaf class is the sum of the lengths of all its distinct paths to *owl:Thing*: $S_i = \sum_{j=1}^{N_i} \mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)$.
+Unlike metrics that consider only the deepest hierarchical branch, $\mathrm{WMCOnto}$ is defined as the arithmetic mean of the total accumulated path lengths per leaf class. Specifically, the structural contribution of the $i^{th}$ leaf class is the sum of the lengths of all its distinct paths to *owl:Thing*: $S_i = \sum_{j=1}^{N_i} \mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$.
 
 Since every leaf class has at least one path of length $\geq 1$, it follows that $S_i \geq 1$ for all leaves, ensuring that the mean is reliably strictly positive ($\mu_S \geq 1$). Because this variable accumulates non-negative values and lacks a natural upper bound (growing as multiple inheritance and depth increase), Rule 1, from Section *Selection of the Phase Component*, applies. The **Coefficient of Variation** captures the orthogonal dimension:
 
 $$
-  \theta_{\mathrm{WMC}} = \arctan\!\left(\frac{\sigma_S}{\mu_S}\right),
+  \theta_{\mathrm{WMC}} = \arctan\left(\frac{\sigma_S}{\mu_S}\right),
 $$
 
 where $\sigma_S$ and $\mu_S$ are the standard deviation and arithmetic mean of the path-length sums $\{S_i\}$ computed over all leaf classes. This phase accurately reflects the structural dispersion of the ontology, heavily penalizing designs where hierarchical depth and multiple-inheritance complexity are highly unequal across terminal concepts.
@@ -269,7 +269,7 @@ where:
 
 * $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology.
 * $|C^{\mathrm{leaf}}|$ is the total number of leaf classes.
-* $N_i = \bigl|\{\,path_j(C^{\mathrm{leaf}}_i)\,\}\bigr|$ is the number of distinct paths from leaf class $C^{\mathrm{leaf}}_i$ to *owl:Thing* (i.e., the count of $j$ indices for that leaf).
+* $N_i = |path_j(C^{\mathrm{leaf}}_i)|$ is the number of distinct paths from leaf class $C^{\mathrm{leaf}}_i$ to *owl:Thing* (i.e., the count of $j$ indices for that leaf).
 
 #### Natural domain of $\rho$
 
@@ -305,7 +305,7 @@ The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is app
 | $\geq 3.54$ | $(3.54,\,1.77]$ | $(1.77,\,1.18]$ | $(1.18,\,0.88]$ | $< 0.88$ |
 
 These thresholds are obtained by applying $1/\sqrt{2}$ to the inverse-value
-scale of ($\leq 0.2$, $(0.2, 0.4]$, $(0.4, 0.6]$, $(0.6, 0.8]$, $> 0.8$).
+scale of (0.2, 0.4, 0.6, 0.8).
 
 #### Classification
 
@@ -319,7 +319,7 @@ $\mathrm{WMCOnto2}$ is the arithmetic mean of $|\{\mathrm{path}(C^{\mathrm{leaf}
 
 $$
   \theta_{\mathrm{WMC2}}
-    = \arctan\!\left(\frac{\sigma_{N_i}}{\mu_{N_i}}\right),
+    = \arctan\left(\frac{\sigma_{N_i}}{\mu_{N_i}}\right),
 $$
 
 where $\sigma_{N_i}$ and $\mu_{N_i}$ are the standard deviation and mean of $|\{\mathrm{path}(C^{\mathrm{leaf}}_i)\}|$ over all leaf classes. The CV is scale-invariant: two ontologies whose leaf classes share the same relative distribution of path counts yield the same $\theta_{\mathrm{WMC2}}$ regardless of absolute ontology size, correctly reflecting that structural balance at the leaf level is a relative property independent of scale. Normalised variance is not used because $|\{\mathrm{path}(C^{\mathrm{leaf}}_i)\}|$ has no natural upper bound, which is the condition required by Rule 4.

@@ -58,8 +58,7 @@ $i^{th}$ named class that is direct subclass of the *owl:Thing* class in the ont
 3. $|C^{root}| \leq |C|$
    1. The set of root named classes is a subset of the set of named classes
 
-
-## Leaf Named Class ({$C^{leaf}_i$)
+## Leaf Named Class ($C^{leaf}_i$)
 
 $i^{th}$ named leaf class in the ontology
 

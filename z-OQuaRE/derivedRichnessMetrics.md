@@ -149,7 +149,7 @@ Rule 1 from Section *Selection of the Phase Component* applies. The **Coefficien
 
 $$
   \theta_{\mathrm{INR}}
-    = \arctan\!\left(\frac{\sigma_{sub(C_i) + |C^{root}|}}{\mu_{sub(C_i) + |C^{root}|}}\right),
+    = \arctan\left(\frac{\sigma_{sub(C_i) + |C^{root}|}}{\mu_{sub(C_i) + |C^{root}|}}\right),
 $$
 
 where $\sigma_{sub(C_i) + |C^{root}|}$ and $\mu_{sub(C_i) + |C^{root}|}$ are the standard deviation and mean of $sub(C_i) + |C^{root}|$ over all classes. The CV is scale-invariant and well-defined even when many classes have $sub(C_i) + |C^{root}| = 0$, since $\arctan$ is bounded in $[0, \pi/2]$ regardless of how large the ratio $\sigma/\mu$ becomes. In practice, ontologies with a high proportion of leaf classes will exhibit large CV values and therefore large $\theta$, correctly reflecting that
@@ -231,7 +231,7 @@ $\mathrm{AROnto}$ is the arithmetic mean of $\{att(C_i)\}$, the restriction coun
 
 $$
   \theta_{\mathrm{AR}}
-    = \arctan\!\left(\frac{\sigma_{att(C_i)}}{\mu_{att(C_i)}}\right),
+    = \arctan\left(\frac{\sigma_{att(C_i)}}{\mu_{att(C_i)}}\right),
 $$
 
 where $\sigma_{att(C_i)}$ and $\mu_{att(C_i)}$ are the standard deviation and mean of $\{att(C_i)\}$ over all named classes. Classes with no restrictions contribute $att(C_i) = 0$ and must be included in the computation: their absence of formal constraints is a structural property of the ontology, not missing data, and their exclusion would overestimate the uniformity of constraint coverage.
@@ -264,7 +264,7 @@ $$
 
 where:
 
-* $C_i$ is the $i$-th named class in the ontology, excluding *owl:Thing*.
+* $C_i$ is the $i^{th}$ named class in the ontology, excluding *owl:Thing*.
 * $sub(C_i)$ is the number of direct subclasses of $C_i$.
 * $prop(C_i)$ is the number of direct object and datatype properties asserted in the class $C_i$.
 * $|C|$ is the total number of named classes, excluding *owl:Thing*.
@@ -346,7 +346,7 @@ $$
 
 where:
 
-* $C_i$ is the $i$-th named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
 * $ind(C_i)$ is the number of named individuals declared for class $C_i$.
 * $|C|$ is the total number of named classes, excluding *owl:Thing*.
 
@@ -395,7 +395,7 @@ $\mathrm{CROnto}$ is the arithmetic mean of the individual count ($ind(C_i)$) pe
 
 $$
   \theta_{\mathrm{CR}}
-    = \arctan\!\left(\frac{\sigma_{\mathrm{ind(C)}}}{\mu_{\mathrm{ind(C}}}\right),
+    = \arctan\left(\frac{\sigma_{\mathrm{ind(C)}}}{\mu_{\mathrm{ind(C}}}\right),
 $$
 
 where $\sigma_{\mathrm{ind(C)}}$ and $\mu_{\mathrm{ind(C)}}$ are the standard deviation
@@ -434,7 +434,7 @@ $$
 
 where:
 
-* $C_i$ is the $i^th$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
 * $ann(C_i)$ is the number of annotation property assertions for the named class $C_i$ (e.g., *rdfs:label*, *rdfs:comment*, *skos:definition*, *skos:altLabel* and *oboInOwl:hasExactSynonym*).
 * $|C|$ is the total number of named classes, excluding *owl:Thing*.
 
@@ -482,7 +482,7 @@ $\mathrm{ANOnto}$ is the arithmetic mean of the annotation count ($ann(C_i)$) pe
 
 $$
   \theta_{\mathrm{AN}}
-    = \arctan\!\left(\frac{\sigma_{\mathrm{ann(C)}}}{\mu_{\mathrm{ann(C)}}}\right),
+    = \arctan\left(\frac{\sigma_{\mathrm{ann(C)}}}{\mu_{\mathrm{ann(C)}}}\right),
 $$
 
 where $\sigma_{\mathrm{ann(C)}}$ and $\mu_{\mathrm{ann(C)}}$ are the standard deviation and mean of $\{ann(C_i)\}$ over all named classes. Classes with no annotations contribute $ann(C_i) = 0$ and must be included: their absence of documentation is a structural property of the ontology that directly affects reusability, and their exclusion would overestimate annotation uniformity by discarding the least-documented classes.

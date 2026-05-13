@@ -60,7 +60,7 @@ $$
 
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
 before entering the scoring thresholds, obtained by multiplying the OQuaRE
-direct-value boundaries $(8,6,4,2,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+direct-value boundaries $(8,6,4,2)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 |:-:|:-:|:-:|:-:|:-:|
@@ -85,7 +85,7 @@ This distribution is strictly positive (every path has length $\geq 1$), non-neg
 
 $$
   \theta_{\mathrm{LCOM}}
-    = \arctan\!\left(\frac{\sigma_{\mathrm{path(C)}}}{\mu_{\mathrm{path(C)}}}\right),
+    = \arctan\left(\frac{\sigma_{\mathrm{path(C)}}}{\mu_{\mathrm{path(C)}}}\right),
 $$
 
 where $\sigma_{\mathrm{path(C)}}$ and $\mu_{\mathrm{path(C)}}$ are the standard
@@ -119,8 +119,7 @@ Measures the length of the longest path from any leaf class to *owl:Thing*, capt
 
 $$
 \rho = \mathrm{DITOnto}
-     = \max_{i=1,\dots,|C^{\mathrm{leaf}}|}\;
-       max\_path(C^{\mathrm{leaf}}_i),
+     = \max_{i=1,\dots,|C^{\mathrm{leaf}}|} max\_path(C^{\mathrm{leaf}}_i),
 $$
 
 where:
@@ -164,7 +163,7 @@ $$
 
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
 before entering the scoring thresholds, obtained by multiplying the OQuaRE
-direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+direct-value boundaries $(8,6,4,2)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 | :-: | :-: | :-: | :-: | :-: |
@@ -255,7 +254,7 @@ $$
 
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
 before entering the scoring thresholds, obtained by multiplying the OQuaRE
-direct-value boundaries $(8,\,6,\,4,\,2,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+direct-value boundaries $(8,6,4,2)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 | :-: | :-: | :-: | :-: | :-: |
@@ -297,7 +296,7 @@ Measures the mean and dispersion of the number of direct subclasses per non-leaf
 
 $$
 \\rho = \mathrm{NOCOnto}
- = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) \;+\; |C^{root}|}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) + |C^{root}|}
         {|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}|},
 $$
 
@@ -337,7 +336,7 @@ $$
 
 The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
 before entering the scoring thresholds, obtained by multiplying the OQuaRE
-direct-value boundaries $(12,\,8,\,6,\,3,\,1)$ by $\cos(45°) = 1/\sqrt{2}$:
+direct-value boundaries $(12,8,6,3)$ by $\cos(45°) = 1/\sqrt{2}$:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
 | :-: | :-: | :-: | :-: | :-: |
@@ -355,7 +354,7 @@ $\mathrm{NOCOnto}$ is the arithmetic mean of subclasses count ($sub(C_i) + sub(C
 
 $$
   \theta_{\mathrm{NOC}}
-    = \arctan\!\left(\frac{\sigma_{sub(C)}}{\mu_{sub(C)}}\right),
+    = \arctan\left(\frac{\sigma_{sub(C)}}{\mu_{sub(C)}}\right),
 $$
 
 where $\sigma_{sub(C)}$ and $\mu_{sub(C)}$ are the standard deviation and mean of
@@ -497,8 +496,7 @@ The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is app
 | $\geq 3.54$ | $(3.54,\,1.77]$ | $(1.77,\,1.18]$ | $(1.18,\,0.88]$ | $ < 0.88$ |
 
 These thresholds are obtained by applying $1/\sqrt{2}$ to the inverse-value
-scale of ($\leq 0.2$, $(0.2, 0.4]$, $(0.4, 0.6]$, $(0.6, 0.8]$, $> 0.8$).
-
+scale of (0.2, 0.4, 0.6, 0.8).
 
 #### Classification
 
@@ -509,7 +507,7 @@ scale of ($\leq 0.2$, $(0.2, 0.4]$, $(0.4, 0.6]$, $(0.6, 0.8]$, $> 0.8$).
 $\mathrm{TMOnto2}$ is the arithmetic mean of a discrete, non-negative variable, the parent count, restricted to the $C^{DP}_i$ subpopulation. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation**  captures the orthogonal dimension:
 
 $$
-  \theta_{\mathrm{TM2}} = \arctan\!\left(\frac{\sigma_{\mathrm{supC^{DP}}}}{\mu_{\mathrm{supC^{DP}}}}\right),
+  \theta_{\mathrm{TM2}} = \arctan\left(\frac{\sigma_{\mathrm{supC^{DP}}}}{\mu_{\mathrm{supC^{DP}}}}\right),
 $$
 
 where $\sigma_{\mathrm{supC^{DP}}}$ and $\mu_{\mathrm{supC^{DP}}}$ are the standard deviation and mean of $\{sup(C^{DP}_i)\}$ computed exclusively over the non-empty $C^{DP}_i$ subpopulation. The CV is scale-invariant: two ontologies whose $CDP$ classes have identical relative distributions of parent counts yield the same $\theta$ regardless of absolute size, correctly reflecting that structural balance within the tangled subgraph is a relative property. Normalised variance is not used here because $\rho$ is a mean (not a bounded count), and no natural upper bound for the parent count per $C^{DP}_i$ class exists.
@@ -535,7 +533,7 @@ Measures the mean and dispersion of the number of direct superclass relationship
 $$
 \rho = \mathrm{CBOOnto}
      = \frac{\displaystyle\sum_{i=1}^{|C|} sup(C_i)
-             \;-\;
+             -
              \sum_{i=1}^{|C^{\mathrm{root}}|} sup(C^{\mathrm{root}}_i)}
             {|C| - |C^{\mathrm{root}}|},
 $$
@@ -561,7 +559,7 @@ The denominator vanishes when every named class is a direct child of *owl:Thing*
 $$
   \rho =
   \begin{cases}
-    0                  & \text{if } |C| = |C^{\mathrm{root}}|, \\\\
+    0                  & \text{if } |C| = |C^{\mathrm{root}}| \\\\
     \mathrm{CBOOnto}   & \text{otherwise.}
   \end{cases}
 $$
@@ -582,7 +580,7 @@ $$
 
 #### Scaling Function
 
-The equivalence factor $\rho / \sqrt{2}$ is applied about The direct-value scale with thresholds $> 8$, $(6,8]$, $(4,6]$, $(2,4]$, $[1,2]$, to obtain the
+The equivalence factor $\rho / \sqrt{2}$ is applied about the direct-value scale with thresholds (8, 6, 4, 2), to obtain the
 complex scoring thresholds:
 
 | Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
@@ -596,14 +594,15 @@ The upper boundary of Score 5 corresponds to $2/\sqrt{2} = \sqrt{2} \approx 1.41
 
 **Defect-oriented**. Higher values of $\rho$ indicate that non-root classes carry progressively more superclass relationships on average, reflecting increasing hierarchical coupling that reduces modifiability and increases maintenance complexity.
 
-#### Phase selection (\theta_{\mathrm{CBO}})
+#### Phase selection ($\theta_{\mathrm{CBO}}$)
 
 $\mathrm{CBOOnto}$ is the arithmetic mean of superclass counts restricted to non-root
 classes. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
 
 $$
-  \theta_{\mathrm{CBO}} = \arctan\!\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
+  \theta_{\mathrm{CBO}} = \arctan\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
 $$
+
 where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are the standard deviation and mean of $\{sup(C_i)\}$ computed exclusively over non-root classes, those in the denominator of $\rho$). The CV is scale-invariant: two ontologies whose non-root classes share the same relative distribution of superclass counts yield the same $\theta_{\mathrm{CBO}}$ regardless of absolute size, correctly reflecting that structural balance in the coupling distribution is a relative property. Normalised variance is not used here because no natural upper bound exists for the superclass count per non-root class, which is the condition required to apply Rule 4.
 
 #### Conditions for $\theta_{\mathrm{CBO}} = 0$
@@ -677,7 +676,7 @@ The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is app
 | $\geq 3.54$ | $(3.54,\,1.77]$ | $(1.77,\,1.18]$ | $(1.18,\,0.88]$ | $< 0.88$ |
 
 These thresholds are obtained by applying $1/\sqrt{2}$ to the inverse-value
-scale of ($\leq 0.2$, $(0.2, 0.4]$, $(0.4, 0.6]$, $(0.6, 0.8]$, $> 0.8$).
+scale of (0.2, 0.4, 0.6, 0.8).
 
 #### Classification
 
@@ -688,7 +687,7 @@ scale of ($\leq 0.2$, $(0.2, 0.4]$, $(0.4, 0.6]$, $(0.6, 0.8]$, $> 0.8$).
 $\mathrm{CBOOnto2}$ is the arithmetic mean of the superclass count ($sup(C_i)$) per class, that is, a non-negative integer counts over all $|C|$ named classes, its domain is $\rho \in [0, +\infty)$. Applying Rule 1 from Section *Selection of the Phase Component*, the \textbf{Coefficient of Variation} captures the orthogonal dimension:
 
 $$
-  \theta_{\mathrm{CBO2}} = \arctan\!\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
+  \theta_{\mathrm{CBO2}} = \arctan\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
 $$
 
 where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are the standard deviation and mean of $\{sup(C_i)\}$ computed over all classes, excluding *owl:Thing* (which contributes $sup(C^{thing}) = 0$). The exclusion of *owl:Thing* 
