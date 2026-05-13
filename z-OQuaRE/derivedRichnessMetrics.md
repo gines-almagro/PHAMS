@@ -22,7 +22,7 @@ $$
 
 where:
 
-* $C_i$ is the $i$-th named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
 * $sub(C_i)$ is the number of direct subclasses of class $C_i$.
 * $prop(C_i)$ is the number of direct properties (both object and datatype) asserted by class $C_i$.
 
@@ -101,7 +101,7 @@ $$
 
 where:
 
-* $C_i$ is the $i^th$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
 * $sub(C_i)$ is the number of direct subclasses of class $C_i$
 * $|C^{root}|$ is its total number of direct subclasses of *owl:Thing*.
 * $|C^{\mathrm{thing}}| = |C| + 1$ is the total number of classes including *owl:Thing*.

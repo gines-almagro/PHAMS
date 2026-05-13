@@ -74,13 +74,13 @@ greater systemic debt than the same mean depth concentrated in a few deep branch
 
 #### Classification
 
-**Defect-oriented**. Higher values of $\rho$ indicate longer mean path lengths from leaf classes to \texttt{owl:Thing}, reflecting a deeper and less cohesive hierarchical structure. In the complex representation,
+**Defect-oriented**. Higher values of $\rho$ indicate longer mean path lengths from leaf classes to *owl:Thing*, reflecting a deeper and less cohesive hierarchical structure. In the complex representation,
 $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$
 is the *Localised Debt*.
 
 #### Phase selection ($\theta_{\mathrm{LCOM}}$)
 
-$\mathrm{LCOMOnto}$ is the arithmetic mean of the individual path lengths ($\mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$) over all paths $j$, where each path is an independent observation regardless of which leaf class it originates from.
+$\mathrm{LCOMOnto}$ is the arithmetic mean of the individual path lengths ($\mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$) over all $j^{th}$ paths, where each path is an independent observation regardless of which leaf class it originates from.
 This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
 
 $$
@@ -214,7 +214,7 @@ $$
 
 where:
 
-* $C^{\mathrm{leaf}}_i$ is the $i^th$ leaf class in the ontology.
+* $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology.
 * $|C^{\mathrm{leaf}}|$ is the total number of named leaf classes.
 * $sup(C^{\mathrm{leaf}}_i)$ is the number of direct superclasses of leaf class $C^{\mathrm{leaf}}_i$.
 
@@ -302,7 +302,7 @@ $$
 
 where:
 
-* $C_i$ is the $i^th$ named class in the ontology (excluding *owl:Thing*), with $i = 1,\dots,|C|$.
+* $C_i$ is the $i^{th}$ named class in the ontology (excluding *owl:Thing*), with $i = 1,\dots,|C|$.
 * $sub(C_i)$ is the number of direct subclasses of the named class $C_i$.
 * $|C^{root}|$ is the total number of direct subclasses of the *owl:Thing*.
 * $|C^{\mathrm{thing}}|$ is the total number of classes including *owl:Thing*, i.e., $|C| + 1$.
@@ -465,7 +465,7 @@ $$
 
 where:
 
-* $C^{DP}_i$ is the $i^th$ named class with more than one direct superclass (a multiply‑inherited class).
+* $C^{DP}_i$ is the $i^{th}$ named class with more than one direct superclass (a multiply‑inherited class).
 * $|C^{DP}|$ is the total number of named classes with more than one direct superclass.
 * $sup(C^{DP}_i)$ is the number of direct superclasses of $C^{DP}_i$.
 
