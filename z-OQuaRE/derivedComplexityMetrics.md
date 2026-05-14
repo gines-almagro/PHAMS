@@ -179,7 +179,7 @@ Measures the mean and dispersion of the total accumulated path lengths from leaf
 
 $$
 \rho = \mathrm{WMCOnto}
- = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|}\; \sum_{j=1}^{N_i} \mathrm{length}\!\left(path_j(C^{\mathrm{leaf}}_i)\right)}
+ = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} \sum_{j=1}^{N_i} \mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)}
         {|C^{\mathrm{leaf}}|},
 $$
 
