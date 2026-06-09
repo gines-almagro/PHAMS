@@ -1,0 +1,703 @@
+# Transformation from OQuaRE to z-OQuaRE metrics
+
+## Basic Metrics
+
+![Table of basic elements and their properties](../Images/BasicMetrics.PNG)
+
+## Derived Structural Metrics
+
+### $Z_{LCOM}$ -- Lack of Cohesion in Methods
+
+#### Description
+
+Measures the mean length and dispersion of all paths from leaf classes to *owl:Thing*, weighted by the number of paths rather than by the number of leaf classes, quantifying the average depth at which the ontology's leaf concepts are positioned across all possible inheritance routes to the root.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{LCOMOnto} = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|}\; \sum_{j=1}^{N_i} \mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)}{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} N_i},
+$$
+
+where:
+
+* $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology, with $i = 1,\dots,|C^{\mathrm{leaf}}|$.
+* $path_j(C^{\mathrm{leaf}}_i)$ is the $j^{th}$ distinct path ($j = 1,\dots,N_i$) from leaf class $C^{\mathrm{leaf}}_i$ to *owl:Thing*.
+* $N_i$ is the total number of distinct paths originating from $C^{\mathrm{leaf}}_i$ and reaching *owl:Thing*.
+* $\mathrm{length}(path_j(C^{\mathrm{leaf}}_i))$ is the length of that path, measured as the number of edges.
+
+The numerator accumulates the length of every path across all leaf classes; the denominator counts the total number of paths, not the number of leaf classes. Leaf classes with multiple inheritance routes therefore exert a proportionally greater influence on the metric than single-path leaves.
+
+#### Natural domain of $\rho$.
+
+Since every path from a leaf class to \texttt{owl:Thing} traverses at least one edge, every term $\mathrm{length}(path_j(C^{\mathrm{leaf}}_i)) \geq 1$, and consequently $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained when all leaf classes are direct children of *owl:Thing* (completely flat ontology). As the hierarchy deepens, path lengths increase and $\rho$ grows without bound. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular case ($|C^{\mathrm{leaf}}| = 0$)
+
+When the ontology contains no leaf class, both the numerator and the denominator are zero, producing the indeterminate form $0/0$. This situation cannot yield the form $n/0$ with $n > 0$, because a positive numerator requires at least one path, which in turn requires at least one leaf class, making the denominator strictly positive. The $0/0$ singularity is therefore the only undefined case for this metric. By convention, $\rho$ is assigned the sentinel value $0$, which lies outside the natural domain $[1, +\infty)$ and must be flagged explicitly in automated pipelines:
+
+$$
+  \rho =
+  \begin{cases}
+    0                    & \text{if } |C^{\mathrm{leaf}}| = 0, \\\\
+    \mathrm{LCOMOnto}    & \text{otherwise,}
+  \end{cases}
+$$
+
+with $\theta_{\mathrm{LCOM}} = 0$ by convention in the singular case, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$),
+correctly reflecting the absence of any inheritance depth to penalise. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{LCOM}} = \rho \cdot e^{\,i\,\theta_{\mathrm{LCOM}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{LCOM}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{LCOM}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(8,6,4,2)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+|:-:|:-:|:-:|:-:|:-:|
+| $> 5.66$ | $(4.24,5.66]$ | $(2.83,4.24]$ | $(1.41,2.83]$ | $\leq 1.41$ |
+
+Under the flattest possible ontology ($\rho = 1$), the equivalence value is
+$1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly
+within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$
+if $\theta < 45°$, correctly reflecting that a uniformly deep hierarchy carries
+greater systemic debt than the same mean depth concentrated in a few deep branches.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate longer mean path lengths from leaf classes to *owl:Thing*, reflecting a deeper and less cohesive hierarchical structure. In the complex representation,
+$a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$
+is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{LCOM}}$)
+
+$\mathrm{LCOMOnto}$ is the arithmetic mean of the individual path lengths ($\mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$) over all $j^{th}$ paths, where each path is an independent observation regardless of which leaf class it originates from.
+This distribution is strictly positive (every path has length $\geq 1$), non-negative, and has no natural upper bound. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{LCOM}}
+    = \arctan\left(\frac{\sigma_{\mathrm{path(C)}}}{\mu_{\mathrm{path(C)}}}\right),
+$$
+
+where $\sigma_{\mathrm{path(C)}}$ and $\mu_{\mathrm{path(C)}}$ are the standard
+deviation and mean of $\mathrm{length}\left(path_j(C^{\mathrm{leaf}}_i)\right)$ over all leaf-to-*owl:Thing* paths. The CV is scale-invariant: two ontologies whose
+paths share the same relative distribution of lengths yield the same $\theta$
+regardless of absolute ontology size or mean depth. Since all path lengths are
+$\geq 1$, the mean is always reliably above zero and the CV is well-defined
+whenever at least one path exists. Normalised variance is not used because path
+lengths have no natural upper bound, which is the condition required by Rule 3.
+
+#### Conditions for $\theta_{\mathrm{LCOM}} = 0$
+
+$\theta_{\mathrm{LCOM}}$ is computed via the coefficient of variation of path lengths across all paths, so $\theta_{\mathrm{LCOM}} = 0$ whenever $\sigma_{\mathrm{path(C)}} = 0$, that is, when every path in the ontology has identical length. This occurs in two structurally distinct situations: (i) only one path exists in total, which arises when the ontology has a single leaf class with exactly one route to *owl:Thing* (no multiple inheritance at any ancestor), so the standard deviation is zero by definition; (ii) all paths across all leaf classes share the same length, meaning that every leaf class reaches *owl:Thing* in the same number of edges regardless of which inheritance route is followed, reflecting a perfectly uniform depth structure. In both cases the distribution of path lengths carries no dispersion, so $\theta_{\mathrm{LCOM}} = 0$, $a = \rho$, and $b = 0$. Additionally, $\theta_{\mathrm{LCOM}} = 0$ is assigned by convention in the singular case $|C^{\mathrm{leaf}}| = 0$.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw lack of cohesion, the mean depth of all
+leaf-to-root inheritance paths. A value of $\rho = 1$ (Score 5) indicates a
+completely flat ontology where every leaf is a direct child of *owl:Thing*;
+values growing beyond 8 (Score 1) reveal a deeply stratified hierarchy where the
+average path traverses many intermediate abstraction levels. The phase $\theta_{\mathrm{LCOM}}$ captures the relative heterogeneity of path lengths across all leaf-to-root paths. A low $\theta_{\mathrm{LCOM}}$ ($\theta_{\mathrm{LCOM}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all paths contribute similarly to the mean depth: the hierarchy is uniformly over-extended across all its branches, with no specific region responsible for the high mean, a pervasive architectural property that requires a global flattening of the inheritance structure to resolve. A high $\theta_{\mathrm{LCOM}}$ ($\theta_{\mathrm{LCOM}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean is driven by a small set of exceptionally long paths, specific deep inheritance chains, while most leaf-to-root paths are short and the majority of leaf classes reside at shallow levels: the cohesion defect is confined to identifiable deep branches and can be resolved by targeted refactoring of those specific inheritance chains without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the depth problem is localised and amenable to surgical intervention; a negative value signals systemic over-extension and triggers a global hierarchy-flattening protocol. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no
+refactoring action is warranted.
+
+### $Z_{DIT}$ -- Depth of Inheritance Tree
+
+#### Description
+
+Measures the length of the longest path from any leaf class to *owl:Thing*, capturing the maximum depth reached by the inheritance hierarchy and the degree to which that maximum is representative of the overall depth distribution across all leaf classes.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{DITOnto}
+     = \max_{i=1,\dots,|C^{\mathrm{leaf}}|} max\_path(C^{\mathrm{leaf}}_i),
+$$
+
+where:
+
+* $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology.
+* $|C^{\mathrm{leaf}}|$ is the total number of named leaf classes.
+* $max\_path(C^{\mathrm{leaf}}_i)$ is the number of edges of the longest path from $C^{\mathrm{leaf}}_i$ to *owl:Thing*.
+
+#### Natural domain of $\rho$
+
+$\mathrm{DITOnto}$ is a maximum over positive integers: every leaf class reaches *owl:Thing* via at least one edge, so $max\_path(C^{\mathrm{leaf}}_i) \geq 1$ for every $i$, and consequently $\rho \geq 1$ whenever at least one leaf class exists. The minimum $\rho = 1$ is attained when all leaf classes are direct children of *owl:Thing* (completely flat ontology). As the hierarchy deepens, the maximum path length grows without bound. The natural domain is therefore $\rho \in \{1, 2, 3, \dots\} = \mathbb{N}^{+}$.
+
+#### Singular case ($|C^{\mathrm{leaf}}| = 0$)
+
+$\mathrm{DITOnto}$ involves no division, so neither the form $n/0$ nor $0/0$ can arise. The only undefined case occurs when the ontology contains no leaf class, rendering the maximum in $\rho \in \{1, 2, 3, \dots\} = \mathbb{N}^{+}$ an operation over an empty set, which is undefined. By convention, $\rho$ is assigned the sentinel
+value $0$, which lies outside the natural domain $\mathbb{N}^{+}$:
+
+$$
+  \rho =
+  \begin{cases}
+    0                 & \text{if } |C^{\mathrm{leaf}}| = 0, \\\\
+    \mathrm{DITOnto}  & \text{otherwise,}
+  \end{cases}
+$$
+
+with $\theta = 0$ by convention in the singular case, so that $a = b = 0$.
+Entering $a = 0$ into the scoring function yields Score~5 ($0 \leq 1.41$),
+correctly reflecting the absence of any inheritance depth to penalise. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{DIT}} = \rho \cdot e^{\,i\,\theta_{\mathrm{DIT}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{DIT}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{DIT}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(8,6,4,2)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 5.66$ | $(4.24,5.66]$ | $(2.83,4.24]$ | $(1.41,2.83]$ | $\leq 1.41$ |
+
+Under the flattest possible ontology ($\rho = 1$), the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$ if $\theta < 45°$, correctly reflecting that a uniformly deep hierarchy carries greater systemic debt than the same maximum depth confined to a single branch.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate a deeper maximum inheritance path, reflecting over-engineering of the hierarchy beyond what is necessary for adequate expressivity. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{DIT}}$)
+
+$\mathrm{DITOnto}$ is not an arithmetic mean but a maximum, so neither Rule 1 (which requires a well-defined population mean) nor Rule 2 nor 3 (which apply to categorical distributions) are appropriate. The orthogonal dimension for a maximum statistic is the **dispersion of the underlying depth distribution relative to that maximum**: how far the typical leaf depth is from the worst-case depth $\rho$. The distribution $\{D_i\}$ of maximum path lengths per leaf class is bounded above by $\rho$ itself and below by 1 (the minimum possible depth), both bounds being structurally determined. Absolute variation is semantically meaningful: the difference between a leaf at depth 1 and one at depth $\rho$ is not equivalent in relative terms across ontologies of different depth. Rule 4, from Section *Selection of the Phase Component*, therefore applies:
+
+$$
+  \theta_{\mathrm{DIT}}
+    = \frac{\pi}{2} \cdot \frac{\sigma_D}{\sigma_{\max}},
+$$
+
+#### Conditions for $\theta_{\mathrm{DIT}} = 0$
+
+where $\sigma_D$ is the standard deviation of $\{D_i\}$, the maximum path length per leaf class, over all leaf classes, and $\sigma_{\max}$ is the maximum attainable dispersion for a variable bounded in $[1,\,\rho]$, reached in the bimodal extreme where half the leaf classes have depth 1 and the remaining half have depth $\rho$:
+
+$$
+  \sigma_{\max} = \frac{\rho - 1}{2}.
+$$
+
+When $\rho = 1$ (flat ontology), $\sigma_{\max} = 0$ and $\sigma_D = 0$ simultaneously, all leaves are at depth 1, so the ratio is the indeterminate form $0/0$; by convention $\theta_{\mathrm{DIT}} = 0$ is assigned, reflecting the absence of any depth variation and the fully systemic (but minimal) nature of the defect. This normalisation ensures that $\theta_{\mathrm{DIT}}$ measures the relative concentration of depth across the hierarchy independently of the absolute maximum depth $\rho$: two ontologies where the deepest branch reaches depth 4 and 8 respectively, but where in both cases half the leaves are at minimum depth and half at maximum depth, receive the same $\theta = \pi/2$
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the worst-case depth of the inheritance hierarchy: the maximum number of edges from any leaf class to *owl:Thing*. A value of $\rho = 1$ (Score 5) indicates a completely flat ontology; values growing beyond 8 (Score 1) reveal a hierarchy with at least one branch that is excessively deep, indicating potential over-engineering. The phase $\theta_{\mathrm{DIT}}$ captures how representative this maximum depth is of the overall depth distribution across all leaf classes. A low $\theta_{\mathrm{DIT}}$ ($\theta_{\mathrm{DIT}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that virtually all leaf classes approach the maximum depth: the hierarchy is uniformly deep across all branches, making the over-engineering a pervasive architectural property that requires a global flattening of the inheritance structure to resolve, no single branch is the identifiable culprit. A high $\theta_{\mathrm{DIT}}$ ($\theta_{\mathrm{DIT}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the maximum depth is produced by one or a handful of anomalously deep branches while the majority of leaf classes reside at much shallower levels: the over-engineering is confined to specific inheritance silos that can be resolved by targeted pruning of those branches without restructuring the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the depth problem is localised and amenable to surgical intervention; a negative value signals that the maximum depth is systemic across all branches and triggers a global hierarchy-flattening protocol. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no refactoring action is warranted.
+
+### $Z_{NAC}$ -- Number of Ancestor Classes
+
+#### Description
+
+Measures the mean and dispersion of the number of direct superclasses per leaf class, quantifying the average degree of multiple inheritance among the terminal nodes of the ontology hierarchy.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{NACOnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C^{\mathrm{leaf}}|} sup(C^{\mathrm{leaf}}_i)}
+        {|C^{\mathrm{leaf}}|},
+$$
+
+where:
+
+* $C^{\mathrm{leaf}}_i$ is the $i^{th}$ leaf class in the ontology.
+* $|C^{\mathrm{leaf}}|$ is the total number of named leaf classes.
+* $sup(C^{\mathrm{leaf}}_i)$ is the number of direct superclasses of leaf class $C^{\mathrm{leaf}}_i$.
+
+Note that $\mathrm{NACOnto}$ counts only *direct* superclasses of leaf classes, the immediate parents in the OWL hierarchy, not the full set of transitive ancestors.
+
+#### Natural domain of $\rho$
+
+Every leaf class has at least one direct superclass, so $sup(C^{\mathrm{leaf}}_i) \geq 1$ for all $i$, and the arithmetic mean satisfies $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained when every leaf class has exactly one direct superclass (pure single inheritance among leaves). Values $\rho > 1$ reflect the presence of multiple inheritance in some fraction of the leaf classes. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular case ($|C^{\mathrm{leaf}}| = 0$)
+
+When the ontology contains no leaf class, both the numerator and denominator vanish, yielding the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise: a positive numerator requires at least one leaf class with $sup \geq 1$, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$, which lies outside the natural domain $[1, +\infty)$:
+
+$$
+  \rho =
+  \begin{cases}
+    0                  & \text{if } |C^{\mathrm{leaf}}| = 0, \\\\
+    \mathrm{NACOnto}   & \text{otherwise,}
+  \end{cases}
+$$
+
+with $\theta = 0$ by convention in the singular case, so that $a = b = 0$.
+Entering $a = 0$ into the scoring function yields Score~5 ($0\leq 1.41$),
+correctly reflecting the absence of any leaf-level coupling to penalise. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{NAC}} = \rho \cdot e^{\,i\,\theta_{\mathrm{NAC}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{NAC}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{NAC}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(8,6,4,2)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 5.66$ | $(4.24,5.66]$ | $(2.83,4.24]$ | $(1.41,2.83]$ | $\leq 1.41$ |
+
+Under pure single inheritance ($\rho = 1$), the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 1.41$, placing the structural minimum firmly within Score 5. In the complex plane, $a$ can exceed $1.41$ even when $\rho = 2$ if $\theta < 45°$, correctly reflecting that uniformly distributed two-parent inheritance across all leaf classes constitutes greater systemic debt than the same mean concentrated in a subset of leaves.
+
+####  Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that leaf classes carry more direct superclasses on average, reflecting heavier reliance on multiple inheritance at the terminal level of the hierarchy, which reduces maintainability and increases reasoner complexity. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{NAC}}$)
+
+$\mathrm{NACOnto}$ is the arithmetic mean of the direct superclass count ($sup(C^{\mathrm{leaf}}_i)$) per leaf class. This distribution is strictly positive (every leaf class has at least one direct superclass), non-negative, and has no natural upper bound. Applying Rule 1, from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{NAC}}
+    = \arctan\left(\frac{\sigma_{\mathrm{sup(C^{\mathrm{leaf}})}}}{\mu_{\mathrm{sup(C^{\mathrm{leaf}})}}}\right),
+$$
+
+where $\sigma_{\mathrm{sup(C^{\mathrm{leaf}})}}$ and $\mu_{\mathrm{sup(C^{\mathrm{leaf}}_i)}}$ are the standard deviation and mean of the direct superclass count over all leaf classes. Since every leaf class has at least one direct superclass, $\mu_{\mathrm{sup(C^leaf)}} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose leaf classes share the same relative distribution of parent counts yield the same $\theta_{\mathrm{NAC}}$ regardless of absolute ontology size, correctly reflecting that the structural balance of multiple inheritance at the leaf level is a relative property independent of scale. Normalised variance is not used because $sup(C^{\mathrm{leaf}}_i)$ has no natural upper bound, which is the condition required by Rule 4.
+
+#### Conditions for $\theta_{\mathrm{NAC}} = 0$
+
+$\theta_{\mathrm{NAC}}$ equals zero whenever $\sigma_{\mathrm{sup(C^{leaf})}} = 0$, that is, when all leaf classes share the same number of direct superclasses. This occurs in two structurally distinct situations: (i) the ontology has exactly one leaf class, for which the standard deviation is zero by definition; (ii) all leaf classes have an identical $sup(C^{leaf})$ value, regardless of their number. In both cases the distribution of superclass counts is degenerate and carries no structural dispersion, so $\theta_{\mathrm{NAC}} = 0$, $a = \rho$, and $b = 0$. Additionally, $\theta_{\mathrm{NAC}} = 0$ is assigned by convention in the singular case $|C^{\mathrm{leaf}}| = 0$ described above.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw intensity of multiple inheritance at the leaf level: the mean number of direct superclasses per leaf class. A value of $\rho = 1$ (Score 5) indicates that every leaf class inherits from exactly one parent, the ideal single-inheritance case at the terminal level; values growing beyond 8 (Score 1) reveal that the average leaf class is embedded in a dense multiple-inheritance web, significantly increasing reasoning complexity and reducing the maintainability of the hierarchy at its most sensitive structural frontier. The phase $\theta_{\mathrm{NAC}}$ captures the relative heterogeneity of parent counts across all leaf classes. A low $\theta_{\mathrm{NAC}}$ ($\theta_{\mathrm{NAC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that multiple inheritance is uniformly distributed across all leaf classes: every leaf contributes similarly to the high mean parent count, indicating a pervasive and standardised modelling pattern in which multiple inheritance has been adopted as a global design convention rather than as a targeted exception, a deeply embedded architectural flaw that requires a global redesign of the leaf-level inheritance structure. A high $\theta_{\mathrm{NAC}}$ ($\theta \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small subset of leaf classes with many direct parents while the majority of leaves retain single-parent inheritance: the multiple-inheritance overuse is confined to specific terminal nodes or isolated sub-hierarchies and can be resolved by targeted refactoring of those leaf classes without triggering a global schema redesign. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the multiple-inheritance problem is localised and amenable to surgical intervention; a negative value signals that the defect is systemic and triggers a global inheritance-restructuring protocol targeting the leaf population. When $\rho = 0$ (no leaf classes), the pipeline registers an optimal state and no
+refactoring action is warranted.
+
+### $Z_{NOC}$ -- Number of Children Classes
+
+#### Description
+
+Measures the mean and dispersion of the number of direct subclasses per non-leaf class, quantifying the branching factor of the inheritance hierarchy among the classes that actively participate in the taxonomic structure as parent nodes.
+
+#### Original Formula
+
+$$
+\\rho = \mathrm{NOCOnto}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sub(C_i) + |C^{root}|}
+        {|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}|},
+$$
+
+where:
+
+* $C_i$ is the $i^{th}$ named class in the ontology (excluding *owl:Thing*), with $i = 1,\dots,|C|$.
+* $sub(C_i)$ is the number of direct subclasses of the named class $C_i$.
+* $|C^{root}|$ is the total number of direct subclasses of the *owl:Thing*.
+* $|C^{\mathrm{thing}}|$ is the total number of classes including *owl:Thing*, i.e., $|C| + 1$.
+* $|C^{\mathrm{leaf}}|$ is the total number of leaf classes (leaves among the named classes).
+
+Leaf classes are excluded from the denominator because their child count is identically zero by definition, and their inclusion would artificially dilute the mean branching factor of the active parent population. 
+
+#### Natural domain of $\rho$
+
+Every non-leaf class has at least one direct subclass by definition, so each term contributing to the numerator satisfies $sub(C_i) \geq 0$ and the total is strictly positive whenever non-leaf named classes exist, yielding $\rho \geq 1$. The minimum $\rho = 1$ is attained when every non-leaf class, including *owl:Thing*, has exactly one direct subclass (a pure chain taxonomy). Values $\rho > 1$ indicate that some parent classes branch into multiple children. The natural domain under normal operation is therefore $\rho \in [1, +\infty)$.
+
+#### Boundary case ($|C| = 0$)
+
+When no named class exists beyond *owl:Thing*, the numerator vanishes and the denominator equals $|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}| = 1 - 0 = 1$, since *owl:Thing* is always counted and there are no leaf classes to subtract. The formula yields the well-defined value $\rho = 0/1 = 0$, which lies outside the natural domain $[1,+\infty)$ and represents the degenerate ontology with no taxonomic structure to measure. No special guard is required; by convention $\theta = 0$ in this case, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score5 ($0 \leq 2.12$).
+
+#### Undefined case
+
+The denominator equals $|C^{\mathrm{thing}}| - |C^{\mathrm{leaf}}| = (|C|+1) - |C^{\mathrm{leaf}}|$. Since leaf classes are a strict subset of named classes, $|C^{\mathrm{leaf}}| \leq |C| < |C|+1$, so the denominator satisfies $(|C|+1) - |C^{\mathrm{leaf}}| \geq 1 > 0$ for every possible ontology configuration. Neither the form $n/0$ nor $0/0$ can therefore arise, and no division-by-zero guard is required.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{NOC}} = \rho \cdot e^{\,i\,\theta_{\mathrm{NOC}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{NOC}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{NOC}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$
+before entering the scoring thresholds, obtained by multiplying the OQuaRE
+direct-value boundaries $(12,8,6,3)$ by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 8.49$ | $(5.66,8.49]$ | $(4.24,5.66]$ | $(2.12,4.24]$ | $\leq 2.12$ |
+
+$\mathrm{NOCOnto}$ uses this scale because its denominator excludes leaf classes, making the active parent population structurally denser: in typical ontologies, non-leaf classes carry a higher average child count than the global per-class average measured by metrics with denominators that include all classes. These wider thresholds accommodate this systematically higher baseline without artificially inflating the defect score. Under the structural minimum $\rho = 1$, the equivalence value is $1/\sqrt{2} \approx 0.707 \leq 2.12$, placing the minimum branching case within Score 5.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that non-leaf classes carry more direct subclasses on average, reflecting a high branching factor that signals insufficient specialisation. Broad parent classes aggregate too many children without adequate intermediate abstraction levels. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{NOC}}$)
+
+$\mathrm{NOCOnto}$ is the arithmetic mean of subclasses count ($sub(C_i) + sub(C^{\mathrm{thing}})$) restricted to non-leaf classes, where every value is $\geq 1$ and there is no natural upper bound. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{NOC}}
+    = \arctan\left(\frac{\sigma_{sub(C)}}{\mu_{sub(C)}}\right),
+$$
+
+where $\sigma_{sub(C)}$ and $\mu_{sub(C)}$ are the standard deviation and mean of
+$sub(C_i) + sub(C^{\mathrm{thing}})$ computed exclusively over non-leaf classes, the same population as the denominator of $\rho$. Since every non-leaf class has at least one direct subclass, $\mu_{RC} \geq 1 > 0$ always, guaranteeing the CV is well-defined without any additional guard. The CV is scale-invariant: two ontologies whose non-leaf classes share the same relative distribution of child counts yield the
+same $\theta_{\mathrm{NOC}}$ regardless of absolute ontology size, correctly reflecting that the structural heterogeneity of branching is a relative property independent of scale. Leaf classes are excluded from the phase computation consistently with their exclusion from the denominator of $\rho$: including their zero counts would conflate the branching heterogeneity of active parent nodes with the structural absence of branching in leaf nodes, producing a phase that measures
+something different from the metric's intended target.
+
+#### Conditions for $\theta_{\mathrm{NOC}} = 0$
+
+The phase $\theta_{\mathrm{NOC}} = \arctan(\sigma_{sub(C)}/\mu_{sub(C)})$ equals zero whenever $\sigma_{sub(C)} = 0$, that is, when all non-leaf classes have the same number of direct subclasses. This occurs in two structurally distinct situations: (i) exactly one non-leaf class exists, for which the standard deviation is zero by definition; and (ii) all non-leaf classes share an identical $sub(C)$ count, regardless of their number, reflecting a perfectly regular branching structure. In both cases $\theta_{\mathrm{NOC}} = 0$, $a = \rho$, and $b = 0$. Additionally, $\theta = 0$ is assigned by convention in the boundary case $|C| = 0$ described above.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw branching intensity among non-leaf classes: the mean number of direct children per active parent node. A value of $\rho = 1$ (Score 5) indicates a perfectly linear hierarchy with no branching, every non-leaf class has exactly one direct subclass; values growing beyond 12 (Score 1) reveal that non-leaf classes aggregate an excessive number of direct children on average, reflecting insufficient specialization and a lack of intermediate abstraction. The phase $\theta_{\mathrm{NOC}}$ captures the relative heterogeneity of child counts across all non-leaf classes. A low $\theta_{\mathrm{NOC}}$ ($\theta_{\mathrm{NOC}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that the high branching factor is uniformly distributed: all non-leaf classes carry a similarly excessive number of direct subclasses, indicating that insufficient specialisation is a pervasive design pattern throughout the ontology rather than the property of isolated nodes, a systemic flaw requiring global hierarchical restructuring to introduce the missing intermediate abstraction levels. A high $\theta_{\mathrm{NOC}}$ ($\theta_{\mathrm{NOC}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the high mean is driven by a small set of hub classes with exceptionally many direct children while most non-leaf classes maintain a moderate and acceptable branching factor: the insufficient specialisation is confined to specific over-broad aggregator nodes that can be resolved by targeted class-splitting without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the branching problem is localized and amenable to surgical class-splitting heuristics on the identified hub nodes; a negative value signals that the defect is systemic and triggers a global specialization protocol to introduce intermediate abstraction levels across the non-leaf population. When $\rho = 0$ (the ontology contains no named classes), the pipeline registers an optimal state and no refactoring action is warranted.
+
+### $Z_{TM}$ -- Tangledness
+
+#### Description
+
+Measures the proportion and dispersion of non-*owl:Thing* classes that exhibit multiple inheritance, classes with more than one direct superclass, relative to the total non-*owl:Thing* class population, quantifying the overall prevalence of tangledness in the ontology.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{TMOnto}
+ = \frac{|C^{DP}|}{|C|},
+$$
+
+where:
+
+* $|C^{DP}|$ is the total number of named classes with more than one direct superclass (i.e., the cardinality of the set of $C^{DP}_i$ elements).
+* $|C|$ is the total number of named classes in the ontology, excluding *owl:Thing*.
+
+Since **owl:Thing* has no superclass, it can never exhibit multiple inheritance. The denominator therefore counts only those classes that are capable of having more than one direct superclass. This yields a proportion in the range $[0, 1]$: $\rho = 0$ when no class has multiple inheritance, and $\rho = 1$ in the theoretical extreme where every named class has more than one direct superclass. Both bounds are structurally exact.
+
+#### Natural domain of $\rho$.
+
+Since $|C^{DP}|$ counts a subset of the named classes, $0 \leq |C^{DP}| \leq |C|$ always, and the ratio is therefore bounded $\rho \in [0, 1]$. Both bounds are structurally exact. $\rho = 0$ is attained when no named class exhibits multiple inheritance (pure single-inheritance taxonomy); $\rho = 1$ is attained in the theoretical extreme where every named class has more than one direct superclass.
+
+#### Singular case ($|C| = 0$)
+
+When the ontology contains no named class beyond *owl:Thing*, both the numerator and the denominator vanish simultaneously, since $|C^{DP}| \leq |C| = 0$ forces $|C^{DP}| = 0$. The formula produces the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise because tangled classes are a strict subset of named classes, so a positive numerator implies a positive denominator. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{TM}} = 0$, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 0.07$), correctly
+reflecting the absence of any tangledness to penalise.
+
+#### Undefined case
+
+As shown above, $|C| = 0$ is the only configuration that can produce an undefined result, and it always takes the form $0/0$, never $n/0$. For any ontology with at least one named class, $|C| \geq 1$ and the formula is well-defined. Automated pipelines should implement this guard explicitly to prevent division-by-zero propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{TM}} = \rho \cdot e^{\,i\,\theta_{\mathrm{TM}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{TM}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{TM}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the scoring thresholds, obtained by multiplying the OQuaRE percentage boundaries $(0\%,\,10\%,\,20\%,\,30\%,\,40\%)$, expressed as decimals, by $\cos(45°) = 1/\sqrt{2}$:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 0.28$ | $(0.21,\,0.28]$ | $(0.14,\,0.21]$ | $(0.07,\,0.14]$ | $\leq 0.07$ |
+
+The percentage scale is appropriate because $\rho \in [0,\,1]$ exactly, making the full Score range $[1,\,5]$ structurally reachable. The singular value $\rho = 0$ maps to $a = 0$, yielding Score 5, and the theoretical maximum $\rho = 1$ maps to $a_{\mathrm{eq}} = 1/\sqrt{2} \approx 0.707 > 0.28$, yielding Score 1. In the complex plane, $a$ can fall below $0.07$ even when $\rho > 0.1$ if $\theta > 45°$, which in this metric signals that the tangledness follows a stereotyped, uniform pattern that is less harmful than the same proportion spread heterogeneously across varied parent-count configurations.
+
+#### Classification
+
+**Defect-oriented**. A higher proportion of multiply-inherited classes reduces schema maintainability, increases reasoning complexity, and elevates error-proneness in ontology evolution. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{TM}}$)
+
+Since $\mathrm{TMOnto}$ is a binary proportion, each non-*owl:Thing* class either exhibits multiple inheritance or it does not, the normalized entropy reduces to a two-category Bernoulli entropy that is a strict function of the magnitude itself, violating the semantic orthogonality requirement. The genuinely orthogonal dimension is the \emph{concentration profile} of multiple inheritance: two ontologies with identical $\mathrm{TMOnto}$ values may differ substantially in whether tangled classes each carry just one extra superclass or whether a few nodes accumulate many, a distinction that is diagnostically relevant for maintenance risk. This distributional shape is precisely the  setting of Rule 3 in the selection criterion from Section *Selection of the Phase Component*, making the **Gini coefficient** the  appropriate phase measure. Computed over the vector of direct superclass counts across all non-*owl:Thing* classes, it assigns a low phase to ontologies where multiple inheritance is evenly spread and a high phase to those where complexity is concentrated in few nodes, independently of how many classes are tangled in aggregate.
+
+#### Conditions for $\theta = 0$
+
+The phase $\theta_{\mathrm{TM}} = \frac{\pi}{2}G$, where $G$ is the Gini coefficient of the distribution of direct superclass counts across all named classes. $\theta_{\mathrm{TM}} = 0$ if and only if $G = 0$, that is, when all named classes have an identical number of direct superclasses. The practically relevant case is $\rho = 0$: the absence of multiple inheritance forces every named class to have exactly one direct superclass, making the distribution perfectly uniform and $G = 0$ unconditionally. When $\rho \in (0, 1]$, some classes have one superclass and others have more than one, so the distribution is necessarily unequal and $G > 0$, except in the degenerate boundary $\rho = 1$ where all classes are tangled and happen to share an identical superclass count. Additionally, $\theta_{\mathrm{TM}} = 0$ is assigned by convention in the singular case $|C| = 0$.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw prevalence of tangledness: the fraction of non-*owl:Thing* classes that participate in multiple inheritance. A value of $\rho = 0$ (Score 5) indicates a pure single-inheritance ontology; values approaching 1 (Score 1) reveal that nearly every class is tangled, severely degrading maintainability and reasoning performance. The phase $\theta_{\mathrm{TM}}$ captures
+the heterogeneity of the superclass-count distribution across all non-*owl:Thing*
+classes. A low $\theta_{\mathrm{TM}}$ ($\theta_{\mathrm{TM}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that the tangledness is
+*heterogeneously* distributed: non-*owl:Thing* classes exhibit a wide
+variety of parent counts, some with two parents, others with three, four, or
+more, indicating that multiple inheritance has been adopted inconsistently
+across the ontology without a uniform design pattern. This heterogeneous
+entanglement is a systemic architectural disorder that permeates the ontology
+without a predictable structure, making it the most costly form of tangledness
+to diagnose and resolve. A high $\theta_{\mathrm{TM}}$ ($\theta_{\mathrm{TM}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the parent-count distribution is concentrated at one or two discrete values,
+for instance, nearly all non-*owl:Thing* classes have either one or exactly two parents, reflecting a *stereotyped and uniform* inheritance pattern. Although tangledness may still be widespread in terms of $\rho$, its uniformity makes it structurally predictable and easier to address through systematic transformation rules rather than case-by-case refactoring. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) confirms that the tangledness follows a uniform pattern amenable to systematic transformation; a negative value signals heterogeneous tangledness requiring a global inheritance-restructuring protocol to impose consistent design conventions across the multiply-inherited subpopulation.
+
+#### $Z_{TM2}$ -- Tangledness 2
+
+#### Description
+
+Measures the mean and dispersion of the number of direct superclasses among classes that already participate in multiple inheritance, quantifying the *depth* of tangledness within the multiply-inherited subpopulation of the ontology.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{TMOnto2}
+ = \frac{\displaystyle\sum_{i=1}^{|C^{DP}|} sup(C^{DP}_i)}
+        {|C^{DP}|},
+$$
+
+where:
+
+* $C^{DP}_i$ is the $i^{th}$ named class with more than one direct superclass (a multiply‑inherited class).
+* $|C^{DP}|$ is the total number of named classes with more than one direct superclass.
+* $sup(C^{DP}_i)$ is the number of direct superclasses of $C^{DP}_i$.
+
+#### Natural domain of $\rho$
+
+Every class in the $C^{DP}$ subpopulation has strictly more than one direct superclass by definition, so $sup(C^{DP}_i) \geq 2$ for all $i$, and the arithmetic mean satisfies $\rho \geq 2$ whenever the formula is defined. The minimum $\rho = 2$ is attained when every multiply-inherited class has exactly two direct superclasses. As some classes accumulate more parents, the mean grows without bound. The natural domain is therefore $\rho \in [2, +\infty)$.
+
+#### Singular case ($|C^{DP}| = 0$)
+
+When no class exhibits multiple inheritance, the $C^{DP}$ subpopulation is empty, both the numerator and the denominator of vanish, and the formula produces the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise because a positive numerator requires at least one $C^{DP}$ class, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$, which lies outside the natural domain $[2, +\infty)$, and $\theta_{\mathrm{TM2}} = 0$, so that $a = b = 0$. Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$), correctly reflecting the absence of any tangledness depth to penalise. Automated pipelines should implement this guard explicitly to prevent indeterminate-form propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{TM2}} = \rho \cdot e^{\,i\,\theta_{\mathrm{TM2}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{TM2}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{TM2}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the corrected scoring thresholds:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $\geq 3.54$ | $(3.54,\,1.77]$ | $(1.77,\,1.18]$ | $(1.18,\,0.88]$ | $ < 0.88$ |
+
+These thresholds are obtained by applying $1/\sqrt{2}$ to the inverse-value
+scale of (0.2, 0.4, 0.6, 0.8).
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that multiply-inherited classes carry progressively more superclasses on average, deepening the tangledness of the inheritance graph.
+
+#### Phase selection ($\theta_{\mathrm{TM2}}$)
+
+$\mathrm{TMOnto2}$ is the arithmetic mean of a discrete, non-negative variable, the parent count, restricted to the $C^{DP}_i$ subpopulation. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation**  captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{TM2}} = \arctan\left(\frac{\sigma_{\mathrm{supC^{DP}}}}{\mu_{\mathrm{supC^{DP}}}}\right),
+$$
+
+where $\sigma_{\mathrm{supC^{DP}}}$ and $\mu_{\mathrm{supC^{DP}}}$ are the standard deviation and mean of $\{sup(C^{DP}_i)\}$ computed exclusively over the non-empty $C^{DP}_i$ subpopulation. The CV is scale-invariant: two ontologies whose $CDP$ classes have identical relative distributions of parent counts yield the same $\theta$ regardless of absolute size, correctly reflecting that structural balance within the tangled subgraph is a relative property. Normalised variance is not used here because $\rho$ is a mean (not a bounded count), and no natural upper bound for the parent count per $C^{DP}_i$ class exists.
+
+#### Conditions for Conditions for $\theta_{\mathrm{TM2}} = 0$
+
+The phase $\theta_{\mathrm{TM2}} = \arctan(\sigma_{\mathrm{supC^{DP}}}/\mu_{\mathrm{supC^{DP}}})$ equals zero whenever $\sigma_{\mathrm{supC^{DP}}} = 0$, that is, when all multiply-inherited classes share an identical number of direct superclasses. This condition is independent of the specific value of $\rho$: it holds at $\rho = 2$ when every class in $C^{DP}$ has exactly two parents, at $\rho = 3$ when every class has exactly three, and so on for any integer value in the natural domain. Structurally, it arises in two situations: (i) the $C^{DP}$ subpopulation contains exactly one class, for which the standard deviation is zero by definition; (ii) all multiply-inherited classes have an identical parent count, reflecting a perfectly homogeneous tangledness profile. In both cases $\theta_{\mathrm{TM2}} = 0$, $a = \rho$, and $b = 0$. Additionally, $\theta_{\mathrm{TM2}} = 0$ is assigned by convention in the singular case $|C^{DP}| = 0$.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw severity of tangledness within the multiply-inherited subpopulation: how many superclasses each tangled class carries on
+average. The phase $\theta_{\mathrm{TM2}}$ captures the heterogeneity of this parent-count distribution within $C^{DP}_i$. A low $\theta_{\mathrm{TM2}}$ ($\theta_{\mathrm{TM2}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all multiply-inherited classes share a similarly high number of superclasses: the tangledness is uniformly embedded in the entire multiple-inheritance subgraph, constituting a deep architectural flaw with no isolated hotspot that can be targeted, global restructuring of the inheritance hierarchy is required. A high $\theta_{\mathrm{TM2}}$ ($\theta_{\mathrm{TM2}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean is driven by a small set of *extremely tangled* classes with many superclasses while most $C^{DP}_i$ classes have barely more than two parents: the defect is concentrated in specific inheritance hotspots that can be resolved by targeted decomposition without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) identifies the tangledness as localised and amenable to surgical intervention; a negative value signals systemic tangledness and triggers a global inheritance-restructuring protocol. When $z = 0$ (no $C^{DP}_i$ classes exist),
+the pipeline registers an optimal state and no refactoring action is warranted.
+
+### $Z_{CBO}$ -- Coupling Between Objects
+
+#### Description
+
+Measures the mean and dispersion of the number of direct superclass relationships per non-root class, quantifying the degree of hierarchical coupling among classes that participate in the inheritance graph beyond its first level.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{CBOOnto}
+     = \frac{\displaystyle\sum_{i=1}^{|C|} sup(C_i)
+             -
+             \sum_{i=1}^{|C^{\mathrm{root}}|} sup(C^{\mathrm{root}}_i)}
+            {|C| - |C^{\mathrm{root}}|},
+$$
+
+where:
+
+* $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$),
+        excluding *owl:Thing*.
+* $sup(C_i)$ is the number of direct superclasses of $C_i$.
+* $C^{\mathrm{root}}_i$ is the $i^{th}$ direct subclass of *owl:Thing* ($i = 1,\dots,|C^{\mathrm{root}}|$).
+* $|C^{\mathrm{root}}|$ is the number of direct subclasses of *owl:Thing*.
+* $sup(C^{\mathrm{root}}_i)$ is the number of direct superclasses of $C^{\mathrm{root}}_i$; it equals $1$ when *owl:Thing* is its only parent, and is greater than $1$ if the root class also participates in multiple inheritance.
+
+#### Natural domain of $\rho$
+
+The numerator reduces to the sum of superclass counts exclusively over the non-root subpopulation, and every non-root class has at least one direct superclass by definition, so the arithmetic mean satisfies $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained under pure single inheritance among non-root classes, where each such class has exactly one direct superclass. Values $\rho > 1$ indicate the presence of multiple inheritance within the non-root
+subpopulation. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular and undefined case ($|C| = |C^{\mathrm{root}}|$)
+
+The denominator vanishes when every named class is a direct child of *owl:Thing*, that is, when $|C| = |C^{\mathrm{root}}|$. In this configuration the two summations in the numerator are taken over the same set of classes and cancel exactly, so both the numerator and the denominator equal zero simultaneously, producing the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise: a positive numerator would require at least one non-root class with a superclass link, but if no non-root class exists the subtracted sum equals the full sum and the numerator is identically zero. The degenerate case $|C| = 0$ is a special instance of this condition, since $|C^{\mathrm{root}}| = 0$ simultaneously, again yielding $0/0$. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{CBO}} = 0$, so that $a = b = 0$:
+
+$$
+  \rho =
+  \begin{cases}
+    0                  & \text{if } |C| = |C^{\mathrm{root}}| \\\\
+    \mathrm{CBOOnto}   & \text{otherwise.}
+  \end{cases}
+$$
+
+Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$),
+correctly reflecting the absence of non-root coupling to penalise. Automated pipelines should implement this guard explicitly to prevent indeterminate-form propagation.
+
+
+#### Complex representation
+
+$$
+  z_{\mathrm{CBO}} = \rho \cdot e^{\,i\,\theta_{\mathrm{CBO}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{CBO}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{CBO}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $\rho / \sqrt{2}$ is applied about the direct-value scale with thresholds (8, 6, 4, 2), to obtain the
+complex scoring thresholds:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $> 5.66$ | $(4.24,\,5.66]$ | $(2.83,\,4.24]$ | $(1.41,\,2.83]$ | $\leq 1.41$ |
+
+The upper boundary of Score 5 corresponds to $2/\sqrt{2} = \sqrt{2} \approx 1.41$. For large ontologies under pure single inheritance, $\rho/\sqrt{2} \to 1/\sqrt{2}
+\approx 0.71$, which falls comfortably within Score 5.
+
+#### Classification
+
+**Defect-oriented**. Higher values of $\rho$ indicate that non-root classes carry progressively more superclass relationships on average, reflecting increasing hierarchical coupling that reduces modifiability and increases maintenance complexity.
+
+#### Phase selection ($\theta_{\mathrm{CBO}}$)
+
+$\mathrm{CBOOnto}$ is the arithmetic mean of superclass counts restricted to non-root
+classes. Applying Rule 1 from Section *Selection of the Phase Component*, the **Coefficient of Variation** captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{CBO}} = \arctan\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
+$$
+
+where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are the standard deviation and mean of $\{sup(C_i)\}$ computed exclusively over non-root classes, those in the denominator of $\rho$). The CV is scale-invariant: two ontologies whose non-root classes share the same relative distribution of superclass counts yield the same $\theta_{\mathrm{CBO}}$ regardless of absolute size, correctly reflecting that structural balance in the coupling distribution is a relative property. Normalised variance is not used here because no natural upper bound exists for the superclass count per non-root class, which is the condition required to apply Rule 4.
+
+#### Conditions for $\theta_{\mathrm{CBO}} = 0$
+
+The phase $\theta_{\mathrm{CBO}} = \arctan(\sigma_{\mathrm{sup(C_i)}}/\mu_{\mathrm{sup(C_i)}})$, where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are computed over the non-root subpopulation, equals zero whenever $\sigma_{\mathrm{sup(C_i)}} = 0$, that is, when all non-root classes share an identical superclass count. This condition is independent of the specific value of $\rho$ and arises in two structurally distinct situations: (i) exactly one non-root class exists, for which the standard deviation is zero by definition; and (ii) all non-root classes have the same number of direct superclasses, reflecting a perfectly homogeneous coupling profile. The most practically relevant instance is $\rho = 1$, where every non-root class has exactly one direct superclass and the distribution is degenerate
+with $\sigma_{\mathrm{sup(C_i)}} = 0$. For $\rho > 1$, $\theta_{\mathrm{CBO}} = 0$ requires that all non-root classes share the same superclass count, which becomes
+progressively less likely as $\rho$ increases. Additionally, $\theta_{\mathrm{CBO}} = 0$ is assigned by convention in the singular case $|C| = |C^{\mathrm{root}}|$.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw coupling severity among non-root classes: how many superclass relationships each such class carries on average. A value near 1 (Score 5) indicates a near-pure single-inheritance structure beyond the first level; values growing towards and beyond 8 (Score 1) reveal a densely tangled inheritance subgraph where non-root classes accumulate many superclasses. The phase $\theta_{\mathrm{CBO}}$ captures the heterogeneity of this coupling distribution across the non-root subpopulation. A low $\theta_{\mathrm{CBO}}$ ($\theta_{\mathrm{CBO}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that all non-root classes share a similarly high coupling load: the inheritance tangling is uniformly distributed throughout the non-trivial levels of the hierarchy, constituting a pervasive architectural flaw that requires global redesign. A high $\theta_{\mathrm{CBO}}$ ($\theta_{\mathrm{CBO}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean coupling is driven by a small set of heavily-coupled classes while the majority of non-root classes remain lightly connected: the defect is confined to specific coupling hotspots and can be resolved by targeted decomposition of those classes without restructuring the broader hierarchy. For automated refactoring algorithms, a positive net defect index
+($Q_{\mathrm{def}} = b - a > 0$) identifies the coupling problem as localised and
+amenable to surgical intervention; a negative value signals systemic coupling and
+triggers a global inheritance-restructuring protocol. When $z = 0$ (flat taxonomy),
+the pipeline registers an optimal state and no refactoring action is warranted.
+
+### $Z_{CBO2}$ -- Coupling Between Objects (Alternative)
+
+#### Description
+
+Measures the mean and dispersion of the number of direct superclass relationships per class across the entire ontology. It quantifies the overall hierarchical coupling density as a global average, complementing $\mathrm{CBOOnto}$, which restricts the denominator to non-root classes.
+
+#### Original Formula
+
+$$
+\rho = \mathrm{CBOOnto2}
+ = \frac{\displaystyle\sum_{i=1}^{|C|} sup(C_i)}
+        {|C|},
+$$
+
+where:
+
+* $C_i$ is the $i^{th}$ named class in the ontology ($i = 1,\dots,|C|$), excluding *owl:Thing*.
+* $sup(C_i)$ is the number of direct superclasses of $C_i$.
+* $|C|$ is the total number of named classes, excluding *owl:Thing*.
+
+#### Natural domain of $\rho$
+
+Every named class has at least one direct superclass, root classes inherit from *owl:Thing* and deeper classes from at least one named parent, so $sup(C_i) \geq 1$ for all $i$, and the arithmetic mean satisfies $\rho \geq 1$ whenever the formula is defined. The minimum $\rho = 1$ is attained under pure single inheritance, where every named class has exactly one direct superclass. Values $\rho > 1$ indicate the presence of multiple inheritance in some fraction of the named classes. The natural domain is therefore $\rho \in [1, +\infty)$.
+
+#### Singular case ($|C| = 0$)
+
+When the ontology contains no named class beyond *owl:Thing*, the denominator vanishes and the numerator is also zero, since there are no classes to accumulate superclass links, producing the indeterminate form $0/0$. The form $n/0$ with $n > 0$ cannot arise: a positive numerator requires at least one named class, which simultaneously renders the denominator strictly positive. By convention, $\rho$ is assigned the sentinel value $0$ and $\theta_{\mathrm{CBO2}} = 0$, so that $a = b = 0$:
+
+$$
+  \rho =
+  \begin{cases}
+    0                   & \text{if } |C| = 0, \\\\
+    \mathrm{CBOOnto2}   & \text{otherwise.}
+  \end{cases}
+$$
+
+Entering $a = 0$ into the scoring function yields Score 5 ($0 \leq 1.41$), correctly reflecting the complete absence of coupling to penalise. Automated pipelines should implement this guard explicitly to prevent indeterminate-form propagation.
+
+#### Complex representation
+
+$$
+  z_{\mathrm{CBO2}} = \rho \cdot e^{\,i\,\theta_{\mathrm{CBO2}}},
+  \qquad
+  a = \rho \cdot \cos\theta_{\mathrm{CBO2}},
+  \quad
+  b = \rho \cdot \sin\theta_{\mathrm{CBO2}}
+$$
+
+#### Scaling Function
+
+The equivalence factor $a_{\mathrm{eq}} = \rho\cos(45°) = \rho/\sqrt{2}$ is applied to the direct value of $\rho$ before entering the corrected scoring thresholds:
+
+| Score 1 | Score 2 | Score 3 | Score 4 | Score 5 |
+| :-: | :-: | :-: | :-: | :-: |
+| $\geq 3.54$ | $(3.54,\,1.77]$ | $(1.77,\,1.18]$ | $(1.18,\,0.88]$ | $< 0.88$ |
+
+These thresholds are obtained by applying $1/\sqrt{2}$ to the inverse-value
+scale of (0.2, 0.4, 0.6, 0.8).
+
+#### Classification
+
+**efect-oriented**. Higher values of $\rho$ indicate that classes carry more superclass relationships on average, reflecting increasing hierarchical coupling that reduces modifiability and increases structural complexity. In the complex representation, $a = \rho\cos\theta$ is the *Systemic Debt* and $b = \rho\sin\theta$ is the *Localised Debt*.
+
+#### Phase selection ($\theta_{\mathrm{CBO2}}$)
+
+$\mathrm{CBOOnto2}$ is the arithmetic mean of the superclass count ($sup(C_i)$) per class, that is, a non-negative integer counts over all $|C|$ named classes, its domain is $\rho \in [0, +\infty)$. Applying Rule 1 from Section *Selection of the Phase Component*, the \textbf{Coefficient of Variation} captures the orthogonal dimension:
+
+$$
+  \theta_{\mathrm{CBO2}} = \arctan\left(\frac{\sigma_{\mathrm{sup(C_i)}}}{\mu_{\mathrm{sup(C_i)}}}\right),
+$$
+
+where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are the standard deviation and mean of $\{sup(C_i)\}$ computed over all classes, excluding *owl:Thing* (which contributes $sup(C^{thing}) = 0$). The exclusion of *owl:Thing* 
+is consistent with the denominator of $\rho$ and ensures that the phase is computed over the same population as the magnitude. The CV is scale-invariant: two ontologies
+whose classes share the same relative distribution of superclass counts yield the same $\theta_{\mathrm{CBO2}}$ regardless of absolute size, correctly reflecting that the structural balance of coupling is a relative property independent of scale. Normalised variance is not used because $sup(C_i)$ has no natural upper bound, which is the condition required by Rule 4.
+
+Conditions for $\theta_{\mathrm{CBO2}} = 0$
+
+The phase $\theta_{\mathrm{CBO2}} = \arctan(\sigma_{\mathrm{sup(C_i)}}/\mu_{\mathrm{sup(C_i)}})$, where $\sigma_{\mathrm{sup(C_i)}}$ and $\mu_{\mathrm{sup(C_i)}}$ are computed over all named classes, equals zero whenever $\sigma_{\mathrm{sup(C_i)}} = 0$, that is, when every named class has an identical superclass count. This arises in two structurally distinct situations: (i) the ontology contains exactly one named class, for which the standard deviation is zero by definition; and (ii) all named classes share the same number of direct superclasses regardless of their position in the hierarchy. The most practically relevant instance is $\rho = 1$, where every class has exactly one direct superclass and the distribution is degenerate with $\sigma_{\mathrm{sup(C_i)}} = 0$. For $\rho > 1$, $\theta_{\mathrm{CBO2}} = 0$ requires all named classes to share a common superclass count $k \geq 2$, a structurally uniform but increasingly unlikely configuration as the ontology grows. Additionally, $\theta_{\mathrm{CBO2}} = 0$ is assigned by convention in the singular case $|C| = 0$.
+
+#### Interpretation
+
+The magnitude $\rho$ quantifies the raw coupling density of the ontology: the mean number of superclass relationships per class. A value near 0 (Score 5) indicates a near-flat, single-inheritance structure where each class carries at most one superclass; values growing beyond 8 (Score 1) reveal a densely tangled inheritance graph where classes accumulate many superclasses on average. The phase $\theta_{\mathrm{CBO2}}$ captures the relative heterogeneity of the superclass-count distribution across all classes. A low $\theta_{\mathrm{CBO2}}$ ($\theta_{\mathrm{CBO2}} \rightarrow 0$), generating high Systemic Debt ($a \approx \rho$), reveals that the high coupling density is uniformly distributed: all classes carry a similarly large number of superclasses, indicating a pervasive architectural flaw that is deeply embedded in the entire hierarchy and requires global restructuring to resolve. A high $\theta_{\mathrm{CBO}}$ ($\theta_{\mathrm{CBO}} \rightarrow \pi/2$), generating high Localised Debt ($b \approx \rho$), indicates that the mean coupling is driven by a small set of heavily-coupled classes while the majority of classes remain lightly connected: the defect is confined to specific coupling hotspots that can be resolved by targeted decomposition without redesigning the broader hierarchy. For automated refactoring algorithms, a positive net defect index ($Q_{\mathrm{def}} = b - a > 0$) identifies the coupling problem as localised and amenable to surgical intervention; a negative value signals systemic coupling and triggers a global inheritance-restructuring protocol.
