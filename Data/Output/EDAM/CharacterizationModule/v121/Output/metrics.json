@@ -1,7 +1,7 @@
 {
   "ontology_iri": "http://edamontology.org/",
   "source_path": "..\\..\\Data\\Input\\edam\\edam_121.owl",
-  "generated_at": "2026-07-06T09:00:29.332428",
+  "generated_at": "2026-07-06T12:16:36.019953",
   "rho_is_scaled": false,
   "metrics": {
     "Z_DIT": {
