@@ -1,20 +1,20 @@
 # ==============================================================================
-# PHAMS Framework – Dependencias externas
+# PHAMS Framework – External Dependencies
 # ==============================================================================
-# Python >= 3.9 recomendado
+# Python >= 3.9 recommended
 # ------------------------------------------------------------------------------
 # Ontology parsing / RDF
 owlready2>=0.40
 
 # ------------------------------------------------------------------------------
-# Cálculo numérico y complejo
+# Numerical and complex calculus
 numpy>=1.24
 
 # ------------------------------------------------------------------------------
-# Visualización (backend Agg no interactivo)
+# Visualization (non-interactive Agg backend)
 matplotlib>=3.7
 
 # ------------------------------------------------------------------------------
-# Estadística (opcional pero recomendada: tests de normalidad, Hotelling T2)
-# Si no está disponible, los scripts muestran un WARNING y aplican fallback.
+# Statistics (optional but recommended: normality tests, Hotelling's t-test)
+# If it is not available, the scripts display a WARNING and apply a fallback.
 scipy>=1.10

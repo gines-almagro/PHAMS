@@ -1,8 +1,7 @@
-# PHAMS Framework – Ontology Metrics & Complex-Attribution Toolkit
+# PHAMS Framework – Z-OQuare Ontology Metrics & Complex-Attribution Toolkit
 
-A framework for analyzing OWL ontologies based on basic metrics and on an
-advanced characterization (PHAMS) that projects metrics onto the complex plane
-(`z = m·e^{iθ}`) and decomposes the contribution of each element (class, path
+Z-OQuare is an instantiation of phasorial assessment and measurement space (PHAMS) for analyzing OWL ontologies based on an advanced characterization that projects metrics onto the complex plane
+($z = m·e^{iθ}$) and decomposes the contribution of each element (class, path
 or axiom) to each aggregated metric. It includes a dynamic comparison pipeline
 between two entities (two versions of the same ontology, two different
 ontologies, etc.).
@@ -34,10 +33,10 @@ blocks:
 | Phase | Output | Responsible script |
 |-------|--------|---------------------|
 | **Phase 0 – Capture** | `metrics.json` with basic metrics | `main.py` |
-| **Phase I – Raw aggregation** | PHAMS characterization of the entity (z_raw per metric and Global) | `complex_metrics_parall.py` |
-| **Phase II – Per-element decomposition** | `*_elements_decomposition.json` with `m_k`, `θ_k`, `a_k`, `b_k`, `ρ_k` per element | `complex_metrics_parall.py` |
-| **Phase III – Raw difference** | Δz, Δρ, Δθ per metric and per element | `phams_comparison.py` + `element_drilldown.py` |
-| **Phase IV – Percentage attribution** | Complex / magnitude / phase % of each element to the difference | `phams_comparison.py` + `element_drilldown.py` |
+| **Phase I – Geometric Identity Module: Raw aggregation and Structural Decomposition** | PHAMS characterization of the entity (z_raw per metric and Global) | `complex_metrics_parall.py` |
+| **Phase II – Attribution Module: Structural Decomposition** | `*_elements_decomposition.json` with `m_k`, `θ_k`, `a_k`, `b_k`, `ρ_k` per element | `complex_metrics_parall.py` |
+| **Phase III – Dynamic Characterization: Raw difference** | Δz, Δρ, Δθ per metric and per element | `phams_comparison.py` + `element_drilldown.py` |
+| **Phase IV – Dynamic Attribution** | Complex / magnitude / phase % of each element to the difference | `phams_comparison.py` + `element_drilldown.py` |
 | **Phase V – Global aggregation of the difference** | Global z_diff, normalization and statistical tests (Hotelling T²) | `phams_comparison.py` |
 
 Phases I–II operate on a single entity. Phases III–V compare two entities
