@@ -1,0 +1,1923 @@
+{
+  "entity_name": "edamontology.org",
+  "scaling_type": "max",
+  "density_weight": "cumulative",
+  "metrics": {
+    "Z_DIT": {
+      "name": "Z_DIT",
+      "group": "hierarchy",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 9.0,
+      "rho_normalized": 1.125,
+      "theta": 0.44354229305444576,
+      "z_raw": {
+        "real": 8.129134688696595,
+        "imag": 3.862275134299691
+      },
+      "z_norm": {
+        "real": 1.0161418360870744,
+        "imag": 0.48278439178746135
+      },
+      "rho_radar": 1.125,
+      "a_radar": 1.0161418360870744
+    },
+    "Z_NAC": {
+      "name": "Z_NAC",
+      "group": "hierarchy",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 1.5277618775042932,
+      "rho_normalized": 0.19097023468803664,
+      "theta": 0.3840165929939543,
+      "z_raw": {
+        "real": 1.4164908732676504,
+        "imag": 0.5723722218145213
+      },
+      "z_norm": {
+        "real": 0.1770613591584563,
+        "imag": 0.07154652772681516
+      },
+      "rho_radar": 0.19097023468803664,
+      "a_radar": 0.1770613591584563
+    },
+    "Z_NOC": {
+      "name": "Z_NOC",
+      "group": "hierarchy",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 5.327245053272451,
+      "rho_normalized": 0.44393708777270424,
+      "theta": 1.2348895903178494,
+      "z_raw": {
+        "real": 1.7559950998246445,
+        "imag": 5.029514993218296
+      },
+      "z_norm": {
+        "real": 0.14633292498538705,
+        "imag": 0.419126249434858
+      },
+      "rho_radar": 0.44393708777270424,
+      "a_radar": 0.14633292498538705
+    },
+    "Z_WMC": {
+      "name": "Z_WMC",
+      "group": "hierarchy",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 9.082427017744704,
+      "rho_normalized": 0.6054951345163136,
+      "theta": 0.5948822804704789,
+      "z_raw": {
+        "real": 7.522197532656785,
+        "imag": 5.089894381256956
+      },
+      "z_norm": {
+        "real": 0.5014798355104524,
+        "imag": 0.33932629208379705
+      },
+      "rho_radar": 0.6054951345163136,
+      "a_radar": 0.5014798355104524
+    },
+    "Z_WMC2": {
+      "name": "Z_WMC2",
+      "group": "hierarchy",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 1.9507727532913566,
+      "rho_normalized": 0.3901545506582713,
+      "theta": 0.4855066639028237,
+      "z_raw": {
+        "real": 1.7253387708671857,
+        "imag": 0.9103408486531014
+      },
+      "z_norm": {
+        "real": 0.3450677541734371,
+        "imag": 0.1820681697306203
+      },
+      "rho_radar": 0.3901545506582713,
+      "a_radar": 0.3450677541734371
+    },
+    "Z_CBO": {
+      "name": "Z_CBO",
+      "group": "modularity",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 1.4572738641100458,
+      "rho_normalized": 0.18215923301375572,
+      "theta": 0.3918144546223752,
+      "z_raw": {
+        "real": 1.346838303468415,
+        "imag": 0.5564833324804487
+      },
+      "z_norm": {
+        "real": 0.16835478793355188,
+        "imag": 0.06956041656005608
+      },
+      "rho_radar": 0.18215923301375572,
+      "a_radar": 0.16835478793355188
+    },
+    "Z_LCOM": {
+      "name": "Z_LCOM",
+      "group": "modularity",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 4.65580985915493,
+      "rho_normalized": 0.5819762323943662,
+      "theta": 0.21636255033288018,
+      "z_raw": {
+        "real": 4.5472586782372435,
+        "imag": 0.9995018548258536
+      },
+      "z_norm": {
+        "real": 0.5684073347796554,
+        "imag": 0.1249377318532317
+      },
+      "rho_radar": 0.5819762323943662,
+      "a_radar": 0.5684073347796554
+    },
+    "Z_CBO2": {
+      "name": "Z_CBO2",
+      "group": "modularity",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 1.4565126924677487,
+      "rho_normalized": 0.24275211541129146,
+      "theta": 0.39187415011079335,
+      "z_raw": {
+        "real": 1.3461016105701136,
+        "imag": 0.5562730240989556
+      },
+      "z_norm": {
+        "real": 0.22435026842835226,
+        "imag": 0.09271217068315926
+      },
+      "rho_radar": 0.24275211541129146,
+      "a_radar": 0.22435026842835226
+    },
+    "Z_RFC": {
+      "name": "Z_RFC",
+      "group": "modularity",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 1.7078651685393258,
+      "rho_normalized": 0.14232209737827714,
+      "theta": 0.45334484044989376,
+      "z_raw": {
+        "real": 1.5353488877153325,
+        "imag": 0.7480021570163758
+      },
+      "z_norm": {
+        "real": 0.12794574064294437,
+        "imag": 0.062333513084697985
+      },
+      "rho_radar": 0.14232209737827714,
+      "a_radar": 0.12794574064294437
+    },
+    "Z_NOM": {
+      "name": "Z_NOM",
+      "group": "modularity",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 0.2513524760715772,
+      "rho_normalized": 0.03141905950894715,
+      "theta": 1.1654586573886903,
+      "z_raw": {
+        "real": 0.0991155933250586,
+        "imag": 0.2309852081565709
+      },
+      "z_norm": {
+        "real": 0.012389449165632326,
+        "imag": 0.02887315101957136
+      },
+      "rho_radar": 0.03141905950894715,
+      "a_radar": 0.012389449165632326
+    },
+    "Z_TM2": {
+      "name": "Z_TM2",
+      "group": "modularity",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 2.1228249744114636,
+      "rho_normalized": 0.26535312180143295,
+      "theta": 0.1760976978467234,
+      "z_raw": {
+        "real": 2.0899951200950064,
+        "imag": 0.3718955094701877
+      },
+      "z_norm": {
+        "real": 0.2612493900118758,
+        "imag": 0.04648693868377346
+      },
+      "rho_radar": 0.26535312180143295,
+      "a_radar": 0.2612493900118758
+    },
+    "Z_INR": {
+      "name": "Z_INR",
+      "group": "semantics",
+      "type": "quality",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 1.4559068219633944,
+      "rho_normalized": 0.24265113699389906,
+      "theta": 0.9904696691853047,
+      "z_raw": {
+        "real": 0.7982695530506946,
+        "imag": 1.2175509824692332
+      },
+      "z_norm": {
+        "real": 0.1330449255084491,
+        "imag": 0.2029251637448722
+      },
+      "rho_radar": 0.24265113699389906,
+      "a_radar": 0.1330449255084491
+    },
+    "Z_AR": {
+      "name": "Z_AR",
+      "group": "semantics",
+      "type": "quality",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 3.4752392842280484,
+      "rho_normalized": 0.43440491052850605,
+      "theta": 0.5332727896153874,
+      "z_raw": {
+        "real": 2.992695179723041,
+        "imag": 1.7666532325004676
+      },
+      "z_norm": {
+        "real": 0.37408689746538015,
+        "imag": 0.22083165406255845
+      },
+      "rho_radar": 0.43440491052850605,
+      "a_radar": 0.37408689746538015
+    },
+    "Z_CR": {
+      "name": "Z_CR",
+      "group": "metadata",
+      "type": "quality",
+      "available": true,
+      "zero_type": "structural",
+      "rho_raw": 0.0,
+      "rho_normalized": 0.0,
+      "theta": 0.0,
+      "z_raw": {
+        "real": 0.0,
+        "imag": 0.0
+      },
+      "z_norm": {
+        "real": 0.0,
+        "imag": 0.0
+      },
+      "rho_radar": 0.0,
+      "a_radar": 0.0
+    },
+    "Z_AN": {
+      "name": "Z_AN",
+      "group": "metadata",
+      "type": "quality",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 7.401997503121098,
+      "rho_normalized": 0.9252496878901373,
+      "theta": 0.4210913787619134,
+      "z_raw": {
+        "real": 6.755383986755412,
+        "imag": 3.025616338483703
+      },
+      "z_norm": {
+        "real": 0.8444229983444265,
+        "imag": 0.3782020423104629
+      },
+      "rho_radar": 0.9252496878901373,
+      "a_radar": 0.8444229983444265
+    },
+    "Z_RR": {
+      "name": "Z_RR",
+      "group": "semantics",
+      "type": "quality",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 0.1473170731707317,
+      "rho_normalized": 0.1841463414634146,
+      "theta": 1.200249463614184,
+      "z_raw": {
+        "real": 0.0533472295005997,
+        "imag": 0.13731858269076716
+      },
+      "z_norm": {
+        "real": 0.06668403687574961,
+        "imag": 0.17164822836345894
+      },
+      "rho_radar": 0.1841463414634146,
+      "a_radar": 0.06668403687574961
+    },
+    "Z_PR": {
+      "name": "Z_PR",
+      "group": "semantics",
+      "type": "quality",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 0.8526829268292683,
+      "rho_normalized": 1.0658536585365852,
+      "theta": 0.33925668071193393,
+      "z_raw": {
+        "real": 0.8040819547298688,
+        "imag": 0.2837611386076687
+      },
+      "z_norm": {
+        "real": 1.0051024434123357,
+        "imag": 0.3547014232595858
+      },
+      "rho_radar": 1.0658536585365852,
+      "a_radar": 1.0051024434123357
+    },
+    "Z_TM": {
+      "name": "Z_TM",
+      "group": "modularity",
+      "type": "defect",
+      "available": true,
+      "zero_type": "none",
+      "rho_raw": 0.406575114440283,
+      "rho_normalized": 1.0164377861007075,
+      "theta": 0.9321496304658854,
+      "z_raw": {
+        "real": 0.24236325390679422,
+        "imag": 0.32644046446150027
+      },
+      "z_norm": {
+        "real": 0.6059081347669856,
+        "imag": 0.8161011611537506
+      },
+      "rho_radar": 1.0164377861007075,
+      "a_radar": 0.6059081347669856
+    }
+  },
+  "Phase1_Raw_Aggregation": {
+    "Metrics": {
+      "Z_DIT": {
+        "z_raw": {
+          "real": 8.129134688696595,
+          "imag": 3.862275134299691
+        },
+        "rho_raw": 9.0,
+        "theta": 0.44354229305444576,
+        "z_norm": {
+          "real": 1.0161418360870744,
+          "imag": 0.48278439178746135
+        },
+        "rho_norm": 1.125,
+        "theta_norm": 0.44354229305444576
+      },
+      "Z_NAC": {
+        "z_raw": {
+          "real": 1.4164908732676504,
+          "imag": 0.5723722218145213
+        },
+        "rho_raw": 1.5277618775042932,
+        "theta": 0.3840165929939543,
+        "z_norm": {
+          "real": 0.1770613591584563,
+          "imag": 0.07154652772681516
+        },
+        "rho_norm": 0.19097023468803664,
+        "theta_norm": 0.3840165929939543
+      },
+      "Z_NOC": {
+        "z_raw": {
+          "real": 1.7559950998246445,
+          "imag": 5.029514993218296
+        },
+        "rho_raw": 5.327245053272451,
+        "theta": 1.2348895903178494,
+        "z_norm": {
+          "real": 0.14633292498538705,
+          "imag": 0.419126249434858
+        },
+        "rho_norm": 0.44393708777270424,
+        "theta_norm": 1.2348895903178494
+      },
+      "Z_WMC": {
+        "z_raw": {
+          "real": 7.522197532656785,
+          "imag": 5.089894381256956
+        },
+        "rho_raw": 9.082427017744704,
+        "theta": 0.5948822804704789,
+        "z_norm": {
+          "real": 0.5014798355104524,
+          "imag": 0.33932629208379705
+        },
+        "rho_norm": 0.6054951345163136,
+        "theta_norm": 0.5948822804704789
+      },
+      "Z_WMC2": {
+        "z_raw": {
+          "real": 1.7253387708671857,
+          "imag": 0.9103408486531014
+        },
+        "rho_raw": 1.9507727532913566,
+        "theta": 0.4855066639028237,
+        "z_norm": {
+          "real": 0.3450677541734371,
+          "imag": 0.1820681697306203
+        },
+        "rho_norm": 0.3901545506582713,
+        "theta_norm": 0.4855066639028237
+      },
+      "Z_CBO": {
+        "z_raw": {
+          "real": 1.346838303468415,
+          "imag": 0.5564833324804487
+        },
+        "rho_raw": 1.4572738641100458,
+        "theta": 0.3918144546223752,
+        "z_norm": {
+          "real": 0.16835478793355188,
+          "imag": 0.06956041656005608
+        },
+        "rho_norm": 0.18215923301375572,
+        "theta_norm": 0.3918144546223752
+      },
+      "Z_LCOM": {
+        "z_raw": {
+          "real": 4.5472586782372435,
+          "imag": 0.9995018548258536
+        },
+        "rho_raw": 4.65580985915493,
+        "theta": 0.21636255033288018,
+        "z_norm": {
+          "real": 0.5684073347796554,
+          "imag": 0.1249377318532317
+        },
+        "rho_norm": 0.5819762323943662,
+        "theta_norm": 0.21636255033288018
+      },
+      "Z_CBO2": {
+        "z_raw": {
+          "real": 1.3461016105701136,
+          "imag": 0.5562730240989556
+        },
+        "rho_raw": 1.4565126924677487,
+        "theta": 0.39187415011079335,
+        "z_norm": {
+          "real": 0.22435026842835226,
+          "imag": 0.09271217068315926
+        },
+        "rho_norm": 0.24275211541129146,
+        "theta_norm": 0.39187415011079335
+      },
+      "Z_RFC": {
+        "z_raw": {
+          "real": 1.5353488877153325,
+          "imag": 0.7480021570163758
+        },
+        "rho_raw": 1.7078651685393258,
+        "theta": 0.45334484044989376,
+        "z_norm": {
+          "real": 0.12794574064294437,
+          "imag": 0.062333513084697985
+        },
+        "rho_norm": 0.14232209737827714,
+        "theta_norm": 0.45334484044989376
+      },
+      "Z_NOM": {
+        "z_raw": {
+          "real": 0.0991155933250586,
+          "imag": 0.2309852081565709
+        },
+        "rho_raw": 0.2513524760715772,
+        "theta": 1.1654586573886903,
+        "z_norm": {
+          "real": 0.012389449165632326,
+          "imag": 0.02887315101957136
+        },
+        "rho_norm": 0.03141905950894715,
+        "theta_norm": 1.1654586573886903
+      },
+      "Z_TM2": {
+        "z_raw": {
+          "real": 2.0899951200950064,
+          "imag": 0.3718955094701877
+        },
+        "rho_raw": 2.1228249744114636,
+        "theta": 0.1760976978467234,
+        "z_norm": {
+          "real": 0.2612493900118758,
+          "imag": 0.04648693868377346
+        },
+        "rho_norm": 0.26535312180143295,
+        "theta_norm": 0.1760976978467234
+      },
+      "Z_INR": {
+        "z_raw": {
+          "real": 0.7982695530506946,
+          "imag": 1.2175509824692332
+        },
+        "rho_raw": 1.4559068219633944,
+        "theta": 0.9904696691853047,
+        "z_norm": {
+          "real": 0.1330449255084491,
+          "imag": 0.2029251637448722
+        },
+        "rho_norm": 0.24265113699389906,
+        "theta_norm": 0.9904696691853047
+      },
+      "Z_AR": {
+        "z_raw": {
+          "real": 2.992695179723041,
+          "imag": 1.7666532325004676
+        },
+        "rho_raw": 3.4752392842280484,
+        "theta": 0.5332727896153874,
+        "z_norm": {
+          "real": 0.37408689746538015,
+          "imag": 0.22083165406255845
+        },
+        "rho_norm": 0.43440491052850605,
+        "theta_norm": 0.5332727896153874
+      },
+      "Z_CR": {
+        "z_raw": {
+          "real": 0.0,
+          "imag": 0.0
+        },
+        "rho_raw": 0.0,
+        "theta": 0.0,
+        "z_norm": {
+          "real": 0.0,
+          "imag": 0.0
+        },
+        "rho_norm": 0.0,
+        "theta_norm": 0.0
+      },
+      "Z_AN": {
+        "z_raw": {
+          "real": 6.755383986755412,
+          "imag": 3.025616338483703
+        },
+        "rho_raw": 7.401997503121098,
+        "theta": 0.4210913787619134,
+        "z_norm": {
+          "real": 0.8444229983444265,
+          "imag": 0.3782020423104629
+        },
+        "rho_norm": 0.9252496878901373,
+        "theta_norm": 0.4210913787619134
+      },
+      "Z_RR": {
+        "z_raw": {
+          "real": 0.0533472295005997,
+          "imag": 0.13731858269076716
+        },
+        "rho_raw": 0.1473170731707317,
+        "theta": 1.200249463614184,
+        "z_norm": {
+          "real": 0.06668403687574961,
+          "imag": 0.17164822836345894
+        },
+        "rho_norm": 0.1841463414634146,
+        "theta_norm": 1.200249463614184
+      },
+      "Z_PR": {
+        "z_raw": {
+          "real": 0.8040819547298688,
+          "imag": 0.2837611386076687
+        },
+        "rho_raw": 0.8526829268292683,
+        "theta": 0.33925668071193393,
+        "z_norm": {
+          "real": 1.0051024434123357,
+          "imag": 0.3547014232595858
+        },
+        "rho_norm": 1.0658536585365852,
+        "theta_norm": 0.33925668071193393
+      },
+      "Z_TM": {
+        "z_raw": {
+          "real": 0.24236325390679422,
+          "imag": 0.32644046446150027
+        },
+        "rho_raw": 0.406575114440283,
+        "theta": 0.9321496304658854,
+        "z_norm": {
+          "real": 0.6059081347669856,
+          "imag": 0.8161011611537506
+        },
+        "rho_norm": 1.0164377861007075,
+        "theta_norm": 0.9321496304658854
+      }
+    },
+    "Features": {
+      "hierarchy": {
+        "metrics": [
+          "Z_DIT",
+          "Z_NAC",
+          "Z_NOC",
+          "Z_WMC",
+          "Z_WMC2"
+        ],
+        "z_raw": {
+          "real": 20.54915696531286,
+          "imag": 15.464397579242565
+        },
+        "rho_raw": 25.717998453883407,
+        "theta_raw": 0.6451351357562549,
+        "z_norm": {
+          "real": 2.1860837099148074,
+          "imag": 1.4948516307635518
+        },
+        "rho_norm": 2.648309533410197,
+        "theta_norm": 0.5997729030018951,
+        "w_F": 1.0,
+        "N_live": 5,
+        "N_total": 5,
+        "coverage": 1.0
+      },
+      "modularity": {
+        "metrics": [
+          "Z_LCOM",
+          "Z_CBO",
+          "Z_CBO2",
+          "Z_RFC",
+          "Z_NOM",
+          "Z_TM",
+          "Z_TM2"
+        ],
+        "z_raw": {
+          "real": 11.207021447317961,
+          "imag": 3.789581550509893
+        },
+        "rho_raw": 11.83039551530758,
+        "theta_raw": 0.32607344679684286,
+        "z_norm": {
+          "real": 1.9686051057289975,
+          "imag": 1.2410050830382404
+        },
+        "rho_norm": 2.327122617832809,
+        "theta_norm": 0.5624717408059612,
+        "w_F": 1.0,
+        "N_live": 7,
+        "N_total": 7,
+        "coverage": 1.0
+      },
+      "semantics": {
+        "metrics": [
+          "Z_PR",
+          "Z_INR",
+          "Z_AR",
+          "Z_RR"
+        ],
+        "z_raw": {
+          "real": 4.648393917004204,
+          "imag": 3.4052839362681366
+        },
+        "rho_raw": 5.7622499680461186,
+        "theta_raw": 0.6322536676001984,
+        "z_norm": {
+          "real": 1.5789183032619145,
+          "imag": 0.9501064694304754
+        },
+        "rho_norm": 1.842738535883245,
+        "theta_norm": 0.5417017286587739,
+        "w_F": 1.0,
+        "N_live": 4,
+        "N_total": 4,
+        "coverage": 1.0
+      },
+      "metadata": {
+        "metrics": [
+          "Z_AN"
+        ],
+        "z_raw": {
+          "real": 6.755383986755412,
+          "imag": 3.025616338483703
+        },
+        "rho_raw": 7.401997503121098,
+        "theta_raw": 0.4210913787619134,
+        "z_norm": {
+          "real": 0.8444229983444265,
+          "imag": 0.3782020423104629
+        },
+        "rho_norm": 0.9252496878901373,
+        "theta_norm": 0.4210913787619134,
+        "w_F": 1.0,
+        "N_live": 1,
+        "N_total": 2,
+        "coverage": 0.5
+      }
+    },
+    "Global": {
+      "z_raw": {
+        "real": 43.15995631639044,
+        "imag": 25.6848794045043
+      },
+      "rho_raw": 50.22444483771484,
+      "theta_raw": 0.5368154318825,
+      "z_norm": {
+        "real": 6.5780301172501465,
+        "imag": 4.06416522554273
+      },
+      "rho_norm": 7.732264817242149,
+      "theta_norm": 0.5534334357987989
+    },
+    "Fractality_Check": {
+      "sum_metrics_raw": {
+        "real": 43.15995631639045,
+        "imag": 25.684879404504308
+      },
+      "sum_features_raw": {
+        "real": 43.15995631639044,
+        "imag": 25.6848794045043
+      },
+      "is_consistent_raw": "True",
+      "sum_metrics_norm": {
+        "real": 6.5780301172501465,
+        "imag": 4.064165225542731
+      },
+      "sum_features_norm": {
+        "real": 6.5780301172501465,
+        "imag": 4.06416522554273
+      },
+      "is_consistent_norm": "True"
+    }
+  },
+  "Phase2_Attribution": {
+    "Metrics_to_Feature": {
+      "hierarchy": {
+        "Z_DIT": {
+          "A_full": 41.96255713769849,
+          "A_r": 40.826591389064234,
+          "A_theta": 20.657239263099513
+        },
+        "Z_NAC": {
+          "A_full": 7.04383461338054,
+          "A_r": 6.930367768073042,
+          "A_theta": 20.399307069906726
+        },
+        "Z_NOC": {
+          "A_full": 13.494285685263558,
+          "A_r": 16.1106116310643,
+          "A_theta": 17.166243178677128
+        },
+        "Z_WMC": {
+          "A_full": 22.863184447235337,
+          "A_r": 21.97360217330135,
+          "A_theta": 20.982067030952113
+        },
+        "Z_WMC2": {
+          "A_full": 14.636138116422098,
+          "A_r": 14.158827038497071,
+          "A_theta": 20.795143457364517
+        }
+      },
+      "modularity": {
+        "Z_LCOM": {
+          "A_full": 23.52539963669148,
+          "A_r": 23.634323801477212,
+          "A_theta": 14.444843608525165
+        },
+        "Z_CBO": {
+          "A_full": 7.713949781830362,
+          "A_r": 7.397570651233207,
+          "A_theta": 15.031525364341222
+        },
+        "Z_CBO2": {
+          "A_full": 10.279999852913498,
+          "A_r": 9.858275612939908,
+          "A_theta": 15.031647056771167
+        },
+        "Z_RFC": {
+          "A_full": 6.079417679205279,
+          "A_r": 5.77976615935791,
+          "A_theta": 15.128461172108471
+        },
+        "Z_NOM": {
+          "A_full": 1.1120240723700328,
+          "A_r": 1.2759425293319364,
+          "A_theta": 12.177834105203141
+        },
+        "Z_TM": {
+          "A_full": 40.72716587456338,
+          "A_r": 41.27800831646695,
+          "A_theta": 13.938989123880162
+        },
+        "Z_TM2": {
+          "A_full": 10.562043102425992,
+          "A_r": 10.776112929192877,
+          "A_theta": 14.246699569170673
+        }
+      },
+      "semantics": {
+        "Z_PR": {
+          "A_full": 56.65951302740372,
+          "A_r": 55.30994596171407,
+          "A_theta": 24.179070001980936
+        },
+        "Z_INR": {
+          "A_full": 11.864102293164756,
+          "A_r": 12.591804857252232,
+          "A_theta": 25.889015380662215
+        },
+        "Z_AR": {
+          "A_full": 23.57303928774209,
+          "A_r": 22.542411835245566,
+          "A_theta": 25.843224357737064
+        },
+        "Z_RR": {
+          "A_full": 7.903345391689433,
+          "A_r": 9.55583734578813,
+          "A_theta": 24.088690259619803
+        }
+      },
+      "metadata": {
+        "Z_AN": {
+          "A_full": 99.99999999999999,
+          "A_r": 100.0,
+          "A_theta": 100.0
+        }
+      }
+    },
+    "Feature_to_Global": {
+      "hierarchy": {
+        "A_full": 34.213347395420804,
+        "A_r": 34.144493029245865,
+        "A_theta": 29.705471275124996,
+        "Coverage": 1.0
+      },
+      "modularity": {
+        "A_full": 30.095031934932337,
+        "A_r": 30.512186897820122,
+        "A_theta": 40.98721630020128,
+        "Coverage": 1.0
+      },
+      "semantics": {
+        "A_full": 23.83016839330483,
+        "A_r": 23.878421531209597,
+        "A_theta": 23.17523057115197,
+        "Coverage": 1.0
+      },
+      "metadata": {
+        "A_full": 11.86145227634202,
+        "A_r": 11.464898541724404,
+        "A_theta": 6.132081853521754,
+        "Coverage": 0.5
+      }
+    },
+    "Feature_Phase_Stats": {
+      "hierarchy": {
+        "mean_phase_theta": 0.6217468376621167,
+        "mean_vector_magnitude": 0.9528509922408274
+      },
+      "modularity": {
+        "mean_phase_theta": 0.5266398901560565,
+        "mean_vector_magnitude": 0.9417586294461533
+      },
+      "semantics": {
+        "mean_phase_theta": 0.7656756197811916,
+        "mean_vector_magnitude": 0.9413645333261109
+      },
+      "metadata": {
+        "mean_phase_theta": 0.4210913787619134,
+        "mean_vector_magnitude": 1.0
+      }
+    },
+    "Global_State": {
+      "z_glob_norm": {
+        "real": 6.5780301172501465,
+        "imag": 4.06416522554273
+      },
+      "R_glob": 8.070282388656647,
+      "C_sys": 13.198956871385336,
+      "S_sys": 9.106781235792946,
+      "theta_glob": 0.6039573654219225,
+      "mean_phase_theta": 0.6039573654219225,
+      "mean_vector_magnitude": 0.9432806019479844
+    }
+  },
+  "Phase5_Stats_Prep": {
+    "Z_DIT": {
+      "n": 1747,
+      "mean": 9.0,
+      "sd": 4.276036446662765,
+      "se": 0.10230454913921629,
+      "var_theta": 6.241512301339566e-05,
+      "normality": {
+        "n": 1747,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 0.4738009342776641,
+        "kurtosis_excess": -0.04261535581457032,
+        "shapiro_wilk": {
+          "statistic": 0.9307795375877356,
+          "p_value": 1.0524384326046199e-27
+        },
+        "jarque_bera": {
+          "statistic": 65.40453585865606,
+          "p_value": 6.274592016307743e-15
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "maximum",
+      "is_maximum_metric": true,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.023925088201495553,
+      "admissible_test_families": [
+        "permutation",
+        "descriptive_only"
+      ],
+      "n_k": 1747
+    },
+    "Z_NAC": {
+      "n": 1747,
+      "mean": 1.5277618775042932,
+      "sd": 0.6173343413173034,
+      "se": 0.014769778565828643,
+      "var_theta": 4.5810510300310976e-05,
+      "normality": {
+        "n": 1747,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 0.9692007281941045,
+        "kurtosis_excess": 1.3196425036176365,
+        "shapiro_wilk": {
+          "statistic": 0.7172714802649942,
+          "p_value": 2.3463236561857175e-47
+        },
+        "jarque_bera": {
+          "statistic": 398.4206580395218,
+          "p_value": 3.0482695553876375e-87
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.023925088201495553,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 1747
+    },
+    "Z_NOC": {
+      "n": 657,
+      "mean": 5.327245053272451,
+      "sd": 15.2582765582076,
+      "se": 0.5952820642028147,
+      "var_theta": 0.001282988434728472,
+      "normality": {
+        "n": 657,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 13.126489979640152,
+        "kurtosis_excess": 201.8509845655368,
+        "shapiro_wilk": {
+          "statistic": 0.20427134112083634,
+          "p_value": 4.550894811791152e-46
+        },
+        "jarque_bera": {
+          "statistic": 1117167.196145653,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.03901371573204352,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 657
+    },
+    "Z_WMC": {
+      "n": 1747,
+      "mean": 9.082427017744704,
+      "sd": 6.145623542202772,
+      "se": 0.14703458530038885,
+      "var_theta": 0.00011811532815328847,
+      "normality": {
+        "n": 1747,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 1.8498744557400124,
+        "kurtosis_excess": 4.297449297367387,
+        "shapiro_wilk": {
+          "statistic": 0.8236203527260574,
+          "p_value": 3.717002586318485e-40
+        },
+        "jarque_bera": {
+          "statistic": 2329.175240790383,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.023925088201495553,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 1747
+    },
+    "Z_WMC2": {
+      "n": 1747,
+      "mean": 1.9507727532913566,
+      "sd": 1.0292866269202414,
+      "se": 0.024625773333686624,
+      "var_theta": 7.58990727425392e-05,
+      "normality": {
+        "n": 1747,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 1.6823283606668382,
+        "kurtosis_excess": 4.630914874985384,
+        "shapiro_wilk": {
+          "statistic": 0.7775442245635438,
+          "p_value": 1.2758998456826123e-43
+        },
+        "jarque_bera": {
+          "statistic": 2372.475523573875,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.023925088201495553,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 1747
+    },
+    "Z_CBO": {
+      "n": 2399,
+      "mean": 1.4572738641100458,
+      "sd": 0.6021128253838947,
+      "se": 0.012293137918700563,
+      "var_theta": 3.4824007333492975e-05,
+      "normality": {
+        "n": 2399,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 1.191146320308765,
+        "kurtosis_excess": 1.8687307185869004,
+        "shapiro_wilk": {
+          "statistic": 0.6865965915310184,
+          "p_value": 5.265334846646663e-55
+        },
+        "jarque_bera": {
+          "statistic": 913.271871444146,
+          "p_value": 4.847668092921521e-199
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.020416668438946992,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 2399
+    },
+    "Z_LCOM": {
+      "n": 1747,
+      "mean": 4.65580985915493,
+      "sd": 1.0233617480819863,
+      "se": 0.024484020084898195,
+      "var_theta": 1.3798172401230494e-05,
+      "normality": {
+        "n": 1747,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 0.5854775826632703,
+        "kurtosis_excess": 0.40369298400956355,
+        "shapiro_wilk": {
+          "statistic": 0.9552849656761169,
+          "p_value": 1.0275984207819771e-22
+        },
+        "jarque_bera": {
+          "statistic": 111.23058108820463,
+          "p_value": 7.024027565152128e-25
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.023925088201495553,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 1747
+    },
+    "Z_CBO2": {
+      "n": 2403,
+      "mean": 1.4565126924677487,
+      "sd": 0.6019001193634969,
+      "se": 0.012278563032770817,
+      "var_theta": 3.4777365238818874e-05,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 1.193488435397653,
+        "kurtosis_excess": 1.8740761680373526,
+        "shapiro_wilk": {
+          "statistic": 0.6862256821168485,
+          "p_value": 4.658994454100849e-55
+        },
+        "jarque_bera": {
+          "statistic": 919.0260211440484,
+          "p_value": 2.729198637654073e-200
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 2403
+    },
+    "Z_RFC": {
+      "n": 2403,
+      "mean": 1.7078651685393258,
+      "sd": 0.8320498618796078,
+      "se": 0.01697354153426773,
+      "var_theta": 4.7569237394899296e-05,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 2.330086480446862,
+        "kurtosis_excess": 14.070047746335664,
+        "shapiro_wilk": {
+          "statistic": 0.7167917175034098,
+          "p_value": 2.734769883378589e-53
+        },
+        "jarque_bera": {
+          "statistic": 21903.72269099733,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 2403
+    },
+    "Z_NOM": {
+      "n": 2403,
+      "mean": 0.2513524760715772,
+      "sd": 0.5857676078844017,
+      "se": 0.011949465143103608,
+      "var_theta": 0.0003241141352610966,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 3.155946599571808,
+        "kurtosis_excess": 14.265102236331913,
+        "shapiro_wilk": {
+          "statistic": 0.4789457555889097,
+          "p_value": 3.003568513311687e-64
+        },
+        "jarque_bera": {
+          "statistic": 24266.985639821818,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 2403
+    },
+    "Z_TM2": {
+      "n": 977,
+      "mean": 2.1228249744114636,
+      "sd": 0.3777372816731275,
+      "se": 0.012084886302126136,
+      "var_theta": 1.6188905561959296e-05,
+      "normality": {
+        "n": 977,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 3.6740717520112294,
+        "kurtosis_excess": 16.962290234045305,
+        "shapiro_wilk": {
+          "statistic": 0.3533056366823716,
+          "p_value": 5.520842874533786e-50
+        },
+        "jarque_bera": {
+          "statistic": 13776.047660256376,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.031992834407549194,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 977
+    },
+    "Z_INR": {
+      "n": 2403,
+      "mean": 1.4559068219633944,
+      "sd": 8.319941110053238,
+      "se": 0.16972404234901925,
+      "var_theta": 0.00024729275404868144,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 23.3707513605252,
+        "kurtosis_excess": 668.0633543480621,
+        "shapiro_wilk": {
+          "statistic": 0.1275324087673846,
+          "p_value": 2.447674244167853e-74
+        },
+        "jarque_bera": {
+          "statistic": 44719136.3885528,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 2403
+    },
+    "Z_AR": {
+      "n": 2403,
+      "mean": 3.4752392842280484,
+      "sd": 2.0515095412297475,
+      "se": 0.041850115000737875,
+      "var_theta": 6.766693380088198e-05,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": -0.18062430035525762,
+        "kurtosis_excess": -1.6319230353020109,
+        "shapiro_wilk": {
+          "statistic": 0.7914900880324638,
+          "p_value": 3.49407423152565e-48
+        },
+        "jarque_bera": {
+          "statistic": 279.40692709817165,
+          "p_value": 2.1259677778041377e-61
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 2403
+    },
+    "Z_CR": {
+      "n": 2403,
+      "mean": 0.0,
+      "sd": 0.0,
+      "se": 0.0,
+      "var_theta": 0.0,
+      "normality": {
+        "n": 2403,
+        "is_normal": true,
+        "assessment": "normal_zero_variance",
+        "skewness": 0.0,
+        "kurtosis_excess": 0.0
+      },
+      "zero_type": "structural",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 2403
+    },
+    "Z_AN": {
+      "n": 2403,
+      "mean": 7.401997503121098,
+      "sd": 3.3152230319945595,
+      "se": 0.06762945155931377,
+      "var_theta": 4.057396732588792e-05,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 3.9713232614510927,
+        "kurtosis_excess": 31.28344266532929,
+        "shapiro_wilk": {
+          "statistic": 0.6584106453460641,
+          "p_value": 1.5137106936947057e-56
+        },
+        "jarque_bera": {
+          "statistic": 103873.56144627152,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "mean",
+      "is_maximum_metric": false,
+      "is_proportion_metric": false,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "paired_t",
+        "wilcoxon"
+      ],
+      "n_k": 2403
+    },
+    "Z_RR": {
+      "n": 2403,
+      "mean": 0.1473170731707317,
+      "sd": 0.31058939382965184,
+      "se": 0.006335920739607584,
+      "var_theta": 0.005854440006347401,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 2.259915374154277,
+        "kurtosis_excess": 3.4415766875694462,
+        "shapiro_wilk": {
+          "statistic": 0.4570006164338932,
+          "p_value": 4.988517763193807e-65
+        },
+        "jarque_bera": {
+          "statistic": 3222.1698629915454,
+          "p_value": 0.0
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "proportion",
+      "is_maximum_metric": false,
+      "is_proportion_metric": true,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "fisher_exact",
+        "paired_t",
+        "wilcoxon",
+        "mcnemar"
+      ],
+      "n_k": 2403
+    },
+    "Z_PR": {
+      "n": 2403,
+      "mean": 0.8526829268292683,
+      "sd": 0.4099884927701088,
+      "se": 0.008363629428271189,
+      "var_theta": 0.0034952293935428627,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 1.1389065210110936,
+        "kurtosis_excess": -0.6002218519289171,
+        "shapiro_wilk": {
+          "statistic": 0.5829391938160415,
+          "p_value": 3.996281599740253e-60
+        },
+        "jarque_bera": {
+          "statistic": 555.0650943123579,
+          "p_value": 2.945413150623753e-121
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "proportion",
+      "is_maximum_metric": false,
+      "is_proportion_metric": true,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "fisher_exact",
+        "paired_t",
+        "wilcoxon",
+        "mcnemar"
+      ],
+      "n_k": 2403
+    },
+    "Z_TM": {
+      "n": 2403,
+      "mean": 0.406575114440283,
+      "sd": 0.4912964858064799,
+      "se": 0.010022285549856466,
+      "var_theta": 0.0016690444508572588,
+      "normality": {
+        "n": 2403,
+        "is_normal": false,
+        "assessment": "non_normal",
+        "skewness": 0.3806365805847084,
+        "kurtosis_excess": -1.8566617735929263,
+        "shapiro_wilk": {
+          "statistic": 0.6238013058766905,
+          "p_value": 2.9119069659281407e-58
+        },
+        "jarque_bera": {
+          "statistic": 402.5965234027204,
+          "p_value": 3.7781198137517954e-88
+        }
+      },
+      "zero_type": "none",
+      "stat_nature": "proportion",
+      "is_maximum_metric": false,
+      "is_proportion_metric": true,
+      "effect_size_baseline": 0.020399668712070152,
+      "admissible_test_families": [
+        "welch",
+        "mann_whitney",
+        "fisher_exact",
+        "paired_t",
+        "wilcoxon",
+        "mcnemar"
+      ],
+      "n_k": 2403
+    },
+    "Feature_hierarchy": {
+      "N_live": 5,
+      "N_total": 5,
+      "Coverage": 1.0,
+      "covariance_matrix": [
+        [
+          1.6519223594563355,
+          0.14049448867015338,
+          null,
+          5.7561812722972645,
+          0.7137777017187373
+        ],
+        [
+          0.14049448867015338,
+          0.38110168896966884,
+          null,
+          1.689004747788878,
+          0.386819886291735
+        ],
+        [
+          null,
+          null,
+          232.81500352674757,
+          null,
+          null
+        ],
+        [
+          5.7561812722972645,
+          1.689004747788878,
+          null,
+          37.768688722476945,
+          5.975995832489143
+        ],
+        [
+          0.7137777017187373,
+          0.386819886291735,
+          null,
+          5.975995832489143,
+          1.0594309603568481
+        ]
+      ],
+      "correlation_matrix": [
+        [
+          1.0,
+          0.17706961194056142,
+          null,
+          0.7287418199838331,
+          0.5395501660817767
+        ],
+        [
+          0.17706961194056142,
+          1.0,
+          null,
+          0.4451890565428802,
+          0.6087682949020844
+        ],
+        [
+          null,
+          null,
+          1.0,
+          null,
+          null
+        ],
+        [
+          0.7287418199838331,
+          0.4451890565428802,
+          null,
+          1.0,
+          0.9447306430277909
+        ],
+        [
+          0.5395501660817767,
+          0.6087682949020844,
+          null,
+          0.9447306430277909,
+          1.0
+        ]
+      ],
+      "mean_vector": [
+        4.9215798511734405,
+        1.5277618775042932,
+        5.327245053272451,
+        9.082427017744704,
+        1.9507727532913566
+      ],
+      "intra_feature_cv": 0.6795283624688513,
+      "independence_assessment": "mixed_disjoint_and_shared",
+      "metric_names": [
+        "Z_DIT",
+        "Z_NAC",
+        "Z_NOC",
+        "Z_WMC",
+        "Z_WMC2"
+      ],
+      "stat_natures": [
+        "maximum",
+        "mean",
+        "mean",
+        "mean",
+        "mean"
+      ],
+      "admissible_test_families": [
+        "stouffer_z_with_bonferroni",
+        "hotelling_t2",
+        "descriptive_only_for_max_metrics"
+      ]
+    },
+    "Feature_modularity": {
+      "N_live": 7,
+      "N_total": 7,
+      "Coverage": 1.0,
+      "covariance_matrix": [
+        [
+          1.0566030336175531,
+          -0.014952991860090453,
+          -0.014952991860090453,
+          -0.052719650062222616,
+          -0.03776665820213228,
+          -0.015902621448505745,
+          0.006241599412331126
+        ],
+        [
+          -0.014952991860090453,
+          0.3625398544917764,
+          0.3625398544917762,
+          0.3557869712880783,
+          -0.006752883203698012,
+          0.2711607317616705,
+          0.1426854539658037
+        ],
+        [
+          -0.014952991860090453,
+          0.3625398544917762,
+          0.3622837536897917,
+          0.35573351794852626,
+          -0.006550235741265632,
+          0.2710187757947586,
+          0.1426854539658037
+        ],
+        [
+          -0.052719650062222616,
+          0.3557869712880783,
+          0.35573351794852626,
+          0.6923069726538745,
+          0.3365734547053484,
+          0.24871595767571975,
+          0.18819529506518806
+        ],
+        [
+          -0.03776665820213228,
+          -0.006752883203698012,
+          -0.006550235741265632,
+          0.3365734547053484,
+          0.3431236904466142,
+          -0.02230281811903868,
+          0.04550984109938417
+        ],
+        [
+          -0.015902621448505745,
+          0.2711607317616705,
+          0.2710187757947586,
+          0.24871595767571975,
+          -0.02230281811903868,
+          0.2413722369657967,
+          0.0
+        ],
+        [
+          0.006241599412331126,
+          0.1426854539658037,
+          0.1426854539658037,
+          0.18819529506518806,
+          0.04550984109938417,
+          0.0,
+          0.14268545396580365
+        ]
+      ],
+      "correlation_matrix": [
+        [
+          1.0,
+          -0.023564147553271637,
+          -0.023564147553271637,
+          -0.060824116964945774,
+          -0.06709738657276416,
+          -0.030990927443502563,
+          0.019074923534346023
+        ],
+        [
+          -0.023564147553271637,
+          1.0,
+          0.9999999999999998,
+          0.7100079576256029,
+          -0.01913334045185054,
+          0.9164136565486094,
+          1.0
+        ],
+        [
+          -0.023564147553271637,
+          0.9999999999999998,
+          1.0,
+          0.7103150310945405,
+          -0.018578350362492772,
+          0.916497515713168,
+          1.0
+        ],
+        [
+          -0.060824116964945774,
+          0.7100079576256029,
+          0.7103150310945405,
+          1.0,
+          0.6905659419083942,
+          0.608430028454385,
+          0.6551851145844184
+        ],
+        [
+          -0.06709738657276416,
+          -0.01913334045185054,
+          -0.018578350362492772,
+          0.6905659419083942,
+          1.0,
+          -0.07749804249023173,
+          0.20525677382134894
+        ],
+        [
+          -0.030990927443502563,
+          0.9164136565486094,
+          0.916497515713168,
+          0.608430028454385,
+          -0.07749804249023173,
+          1.0,
+          0.0
+        ],
+        [
+          0.019074923534346023,
+          1.0,
+          1.0,
+          0.6551851145844184,
+          0.20525677382134894,
+          0.0,
+          1.0
+        ]
+      ],
+      "mean_vector": [
+        4.457600785019217,
+        1.4572738641100458,
+        1.4565126924677487,
+        1.7078651685393258,
+        0.2513524760715772,
+        0.406575114440283,
+        2.1228249744114636
+      ],
+      "intra_feature_cv": 0.8479594490988903,
+      "independence_assessment": "mixed",
+      "metric_names": [
+        "Z_LCOM",
+        "Z_CBO",
+        "Z_CBO2",
+        "Z_RFC",
+        "Z_NOM",
+        "Z_TM",
+        "Z_TM2"
+      ],
+      "stat_natures": [
+        "mean",
+        "mean",
+        "mean",
+        "mean",
+        "mean",
+        "proportion",
+        "mean"
+      ],
+      "admissible_test_families": [
+        "hotelling_t2",
+        "manova"
+      ]
+    },
+    "Feature_semantics": {
+      "N_live": 4,
+      "N_total": 4,
+      "Coverage": 1.0,
+      "covariance_matrix": [
+        [
+          0.16809056420390553,
+          1.0204390351727064,
+          0.03484595510161079,
+          -0.014892981518402905
+        ],
+        [
+          1.0204390351727064,
+          69.22142007475391,
+          -0.12840821717787584,
+          -0.1125217530354389
+        ],
+        [
+          0.03484595510161079,
+          -0.12840821717787584,
+          4.20869139775669,
+          0.049826687303819804
+        ],
+        [
+          -0.014892981518402905,
+          -0.1125217530354389,
+          0.049826687303819804,
+          0.09646577155947057
+        ]
+      ],
+      "correlation_matrix": [
+        [
+          1.0,
+          0.2991542269827971,
+          0.04142925885614206,
+          -0.11695623035182302
+        ],
+        [
+          0.2991542269827971,
+          1.0,
+          -0.007523137904687848,
+          -0.04354412983351302
+        ],
+        [
+          0.04142925885614206,
+          -0.007523137904687848,
+          1.0,
+          0.0781991175213985
+        ],
+        [
+          -0.11695623035182302,
+          -0.04354412983351302,
+          0.0781991175213985,
+          1.0
+        ]
+      ],
+      "mean_vector": [
+        0.2454840517749014,
+        5.4548481065334995,
+        3.4752392842280484,
+        0.13071236936533992
+      ],
+      "intra_feature_cv": 0.9656886460897971,
+      "independence_assessment": "independent",
+      "metric_names": [
+        "Z_PR",
+        "Z_INR",
+        "Z_AR",
+        "Z_RR"
+      ],
+      "stat_natures": [
+        "proportion",
+        "mean",
+        "mean",
+        "proportion"
+      ],
+      "admissible_test_families": [
+        "stouffer_z",
+        "fisher_method"
+      ]
+    },
+    "Feature_metadata": {
+      "N_live": 1,
+      "N_total": 2,
+      "Coverage": 0.5,
+      "covariance_matrix": [
+        [
+          10.990703751867201
+        ]
+      ],
+      "correlation_matrix": [
+        [
+          1.0
+        ]
+      ],
+      "mean_vector": [
+        7.401997503121098
+      ],
+      "intra_feature_cv": null,
+      "independence_assessment": "independent",
+      "metric_names": [
+        "Z_AN"
+      ],
+      "stat_natures": [
+        "mean"
+      ],
+      "admissible_test_families": [
+        "stouffer_z",
+        "fisher_method"
+      ]
+    },
+    "Global": {
+      "N_features_active": 4,
+      "N_features_total": 4,
+      "inter_feature_cv": 0.714865686875981,
+      "global_rho_raw": 50.22444483771484,
+      "global_theta_raw": 0.5368154318825,
+      "global_rho_norm": 7.732264817242149,
+      "global_theta_norm": 0.5534334357987989,
+      "admissible_test_families_independent": [
+        "stouffer_z",
+        "fisher_method"
+      ],
+      "admissible_test_families_dependent": [
+        "manova",
+        "brown_method"
+      ],
+      "note": "Relationship class (R1/R2/R3/R4) must be supplied by the caller via compute_phaseV_pair_precomp."
+    }
+  }
+}
