@@ -1,0 +1,56 @@
+# CITATION.cff — Citation File Format v1.2.0
+# https://github.com/citation-file-format/citation-file-format
+#
+# GitHub renderiza este fichero automáticamente en la página principal del
+# repositorio mostrando la cita en APA y BibTeX. Además, cuando el repo se
+# archive en Zenodo, los metadatos se heredan automáticamente desde aquí.
+#
+# CAMPOS A RELLENAR POR EL AUTOR:
+#   - orcid:                tu ORCID (https://orcid.org) — obtén el tuyo en https://orcid.org/register
+#   - affiliation:          tu universidad / centro
+#   - doi (en preferred-citation):  el DOI emitido por Zenodo, p. ej. "10.5281/zenodo.12345678"
+#   - date-released:        fecha del release (YYYY-MM-DD)
+#   - version:              tag del release (sin 'v'), p. ej. "1.0.0"
+
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "PHAMS Framework: Ontology Metrics & Complex-Attribution Toolkit"
+abstract: >-
+  A framework for analyzing OWL ontologies based on basic metrics and on
+  an advanced characterization (PHAMS) that projects metrics onto the
+  complex plane and decomposes the contribution of each element (class,
+  path or axiom) to each aggregated metric. It includes a dynamic
+  comparison pipeline between two entities (two versions of the same
+  ontology or two different ontologies).
+authors:
+  - family-names: "Almagro"
+    given-names: "Ginés"
+    orcid: "https://orcid.org/0000-0000-0000-0000"
+    affiliation: "Your Institution"
+keywords:
+  - ontology
+  - OWL
+  - metrics
+  - complex numbers
+  - software characterization
+  - PHAMS
+  - semantic web
+  - knowledge representation
+license: MIT
+repository-code: "https://github.com/gines-almagro/PHAMS"
+version: "1.0.0"
+date-released: "2026-10-21"
+
+preferred-citation:
+  type: software
+  title: "PHAMS Framework: Ontology Metrics & Complex-Attribution Toolkit"
+  authors:
+    - family-names: "Almagro"
+      given-names: "Ginés"
+      orcid: "https://orcid.org/0000-0000-0000-0000"
+      affiliation: "Your Institution"
+  repository-code: "https://github.com/gines-almagro/PHAMS"
+  version: "1.0.0"
+  date-released: "2026-10-21"
+  license: MIT
+  doi: "10.5281/zenodo.REPLACE_ME"
