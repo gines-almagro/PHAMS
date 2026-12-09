@@ -13,7 +13,7 @@ In this way, PHAMS integrates, within a single mathematical object, the quantifi
 
 ## ii) Z-OQuaRE
 
-The [`Z-OQuaRE`](./z-OQuaRE) folder implements the **transformation of the scalar metrics of the OQuaRE framework** (*Ontology Quality Evaluation Framework*) **into the PHAMS space**. In other words, it takes the scalar metrics that OQuaRE defines for ontology evaluation and projects them onto the phasorial framework, enabling the use of the fusion, contribution and structural analysis operations provided by PHAMS.
+The [`Z-OQuaRE`](./z-OQuaRE/) folder implements the **transformation of the scalar metrics of the OQuaRE framework** (*Ontology Quality Evaluation Framework*) **into the PHAMS space**. In other words, it takes the scalar metrics that OQuaRE defines for ontology evaluation and projects them onto the phasorial framework, enabling the use of the fusion, contribution and structural analysis operations provided by PHAMS.
 
 ### Elements and basic observations
 
@@ -36,7 +36,7 @@ Each *feature* aggregates the metrics it contains and, in turn, contributes to t
 
 ## iii) Datasets
 
-The [`Data`](./Data) folder stores the information used for the **validation** of the ontology analysis framework based on the PHAMS space (Z-OQuaRE). **Two ontologies** are used:
+The [`Data`](./Data/) folder stores the information used for the **validation** of the ontology analysis framework based on the PHAMS space (Z-OQuaRE). **Two ontologies** are used:
 
 - **Gene Ontology (GO)**
 - **EDAM**
@@ -77,36 +77,39 @@ The `v126`, `v120`, `GO` and `GOmf` folders (individual analyses) share the foll
 
 Contains the **raw data** of the observations on each element of the system (classes):
 
-- A **JSON** with the raw data of the observations on each element (class).
+- A **JSON** with the raw data of the observations (basic metrics) on each element (class).
 - A **characterization JSON** of each element (class) for each of the metrics in which it participates.
 - A **file with tables** for each metric, grouping the characterized elements into **weighted blocks** for the *block-weight* analysis, together with the **plots** of the **Pareto** and **block-weight** analyses.
 - A **Markdown (`.md`) file** with the characterization and contribution tables in the **three dimensions** of an individual element used as an example.
 
 ##### `max_cumulative/`
 
-Results in **JSON files** from applying, to the magnitude of each metric:
-
-- The **`max` scaling function**.
-- The ***cumulative* weight factor** of the *features* (all *features* weigh equally).
+Results in **JSON files** from applying, to the magnitude of each metric the **`max` scaling function** and the ***cumulative* weight factor** of the *features* (all *features* weigh equally).
 
 Contents:
 
-- **Characterization JSON** of metrics, *features* and global.
-- Computation of the **contributions**:
-  - metric → *feature*
-  - metric → global
-  - *feature* → global
-- A **`plots/` folder** with a **radar plot** in which, for each metric, the following are represented:
-  - its **normalized magnitude (`rho_k`)**, and
-  - the **homogeneity component (`a_k`)**,
-  distinguishing metrics between **qualities** and **defects**, and computing the **surface percentage** occupied by the magnitudes and the homogeneous contributions in each group.
+- **Characterization and contributions JSON** of metrics, *features* and global.
+- A **`plots/` folder** with a:
+  - **complex vector** of metrics, features and global system represented within the complex plane.
+  - **radar plot** in which, for each metric, its **normalized magnitude (`rho_k`)**, and **homogeneity component (`a_k`)** are represented.
+    - Distinguishing metrics between **qualities** and **defects**
+    - And computing the **surface percentage** occupied by the magnitudes and the homogeneous contributions in each group.
 
 ##### `oquare_cumulative/`
 
 Contains the **same information** as `max_cumulative`, but where the raw magnitudes of the metrics have been scaled using the **scaling function of the OQuaRE framework** (instead of the `max` function).
 
-> The `v126-v120` folder (EDAM branch) and `GO-GOmf` folder (GO branch) correspond to the comparative analyses between the two versions/partitions of each ontology.
+#### `v126-v120` folder (EDAM branch) and `GO-GOmf` folder (GO branch) 
+
+These folders correspond to the comparative analyses between the two versions/partitions of each ontology applying the 'max' scaling function and 'cumulative' weight factor.
+
+Contents:
+
+- **Characterization and contributions JSON** of metrics, *features* and global to the difference.
+- A **`plots/` folder** with a:
+  - **difference complex vector** of metrics and global system represented within the complex plane.
+  - **bar chart** showing the effect size for the difference in each metric, along with its 95% confidence interval, and indicating statistical significance with an asterisk.
 
 ### `src/`
 
-The [`src/`](./src) folder hosts **all the scripts** used for processing, computation and generation of results. A detailed description of each script can be found in its **corresponding README**.
+The [`src/`](./src/) folder hosts **all the scripts** used for processing, computation and generation of results. A detailed description of each script can be found in its corresponding [README](./src/README.md).
