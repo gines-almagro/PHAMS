@@ -32,12 +32,12 @@ blocks:
 
 | Phase | Output | Responsible script |
 |-------|--------|---------------------|
-| **Phase 0 – Capture** | `metrics.json` with basic metrics | `main.py` |
-| **Phase I – Geometric Identity Module: Raw aggregation and Structural Decomposition** | PHAMS characterization of the entity (z_raw per metric and Global) | `complex_metrics.py` |
-| **Phase II – Attribution Module: Structural Decomposition** | `*_elements_decomposition.json` with `m_k`, `θ_k`, `a_k`, `b_k`, `ρ_k` per element | `complex_metrics.py` |
-| **Phase III – Dynamic Characterization: Raw difference** | Δz, Δρ, Δθ per metric and per element | `phams_comparison.py` + `element_drilldown.py` |
-| **Phase IV – Dynamic Attribution** | Complex / magnitude / phase % of each element to the difference | `phams_comparison.py` + `element_drilldown.py` |
-| **Phase V – Global aggregation of the difference** | Global z_diff, normalization and statistical tests (Hotelling T²) | `phams_comparison.py` |
+| **Phase 0 – Capture** | Basic metrics per element | `main.py` |
+| **Phase I – Geometric Identity Module: Raw aggregation and Structural Decomposition** | Characterization per element (raw), metric (raw), feature (norm) and global (norm). Pareto analysis and bloc-weight profiling per metric | `complex_metrics.py` + `pareto_block_analysis.py`|
+| **Phase II – Attribution Module: Structural Decomposition** | $A_{\theta}$, $A_{\rho}$, $A_{z}$ contributions per element $\to$ metric, metric $\to$ feature, metric $\to$ global, feature $\to$ global | `complex_metrics.py` + `element_drilldown.py` |
+| **Phase III – Dynamic Characterization: Difference** | Δz, Δρ, Δθ, $\rho_B / \rho_A$ per element (raw), metric (raw), feature (norm) and global (norm) | `phams_comparison.py`|
+| **Phase IV – Dynamic Attribution** | $A_{\theta}$, $A_{\rho}$, $A_{z}$ contributions per $\Delta$ element, $\Delta$ metric and $\Delta$ feature to $\Delta$ global | `phams_comparison.py` + `element_drilldown.py` |
+| **Phase V – Global aggregation of the difference** | Global z_diff, L1 normalization and statistical tests| `phams_comparison.py` |
 
 Phases I–II operate on a single entity. Phases III–V compare two entities
 (A vs B).
