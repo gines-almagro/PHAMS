@@ -33,8 +33,8 @@ blocks:
 | Phase | Output | Responsible script |
 |-------|--------|---------------------|
 | **Phase 0 – Capture** | `metrics.json` with basic metrics | `main.py` |
-| **Phase I – Geometric Identity Module: Raw aggregation and Structural Decomposition** | PHAMS characterization of the entity (z_raw per metric and Global) | `complex_metrics_parall.py` |
-| **Phase II – Attribution Module: Structural Decomposition** | `*_elements_decomposition.json` with `m_k`, `θ_k`, `a_k`, `b_k`, `ρ_k` per element | `complex_metrics_parall.py` |
+| **Phase I – Geometric Identity Module: Raw aggregation and Structural Decomposition** | PHAMS characterization of the entity (z_raw per metric and Global) | `complex_metrics.py` |
+| **Phase II – Attribution Module: Structural Decomposition** | `*_elements_decomposition.json` with `m_k`, `θ_k`, `a_k`, `b_k`, `ρ_k` per element | `complex_metrics.py` |
 | **Phase III – Dynamic Characterization: Raw difference** | Δz, Δρ, Δθ per metric and per element | `phams_comparison.py` + `element_drilldown.py` |
 | **Phase IV – Dynamic Attribution** | Complex / magnitude / phase % of each element to the difference | `phams_comparison.py` + `element_drilldown.py` |
 | **Phase V – Global aggregation of the difference** | Global z_diff, normalization and statistical tests (Hotelling T²) | `phams_comparison.py` |
