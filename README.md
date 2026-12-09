@@ -7,13 +7,13 @@
 - The **magnitude** (modulus) encodes the *volume* or *intensity* of the fused property.
 - The **phase** (argument) encodes the *structural dispersion* of that property.
 
-In this way, PHAMS integrates, within a single mathematical object, the quantification of both "how much" a property is manifested and "how" it is distributed across the elements of the system under evaluation. On this space, aggregation, composition and contribution operations are defined, yielding a coherent and traceable multilevel analysis (metric → *feature* → global) that is applicable to domains such as ontology evaluation.
+In this way, PHAMS integrates, within a single mathematical object, the quantification of both "how much" a property is manifested and "how" it is distributed across the elements of the system under evaluation. On this space, aggregation, composition and contribution operations are defined, yielding a coherent and traceable multilevel analysis (element $\to$ metric $\to$ *feature* $\to$ global) that is applicable to domains such as ontology evaluation.
 
 ---
 
 ## ii) Z-OQuaRE
 
-The [`Z-OQuaRE`](./Z-OQuaRE) folder implements the **transformation of the scalar metrics of the OQuaRE framework** (*Ontology Quality Evaluation Framework*) **into the PHAMS space**. In other words, it takes the scalar metrics that OQuaRE defines for ontology evaluation and projects them onto the phasorial framework, enabling the use of the fusion, contribution and structural analysis operations provided by PHAMS.
+The [`Z-OQuaRE`](./z-OQuaRE) folder implements the **transformation of the scalar metrics of the OQuaRE framework** (*Ontology Quality Evaluation Framework*) **into the PHAMS space**. In other words, it takes the scalar metrics that OQuaRE defines for ontology evaluation and projects them onto the phasorial framework, enabling the use of the fusion, contribution and structural analysis operations provided by PHAMS.
 
 ### Elements and basic observations
 
@@ -36,7 +36,7 @@ Each *feature* aggregates the metrics it contains and, in turn, contributes to t
 
 ## iii) Datasets
 
-The [`Datasets`](./Datasets) folder stores the information used for the **validation** of the ontology analysis framework based on the PHAMS space (Z-OQuaRE). **Two ontologies** are used:
+The [`Data`](./Data) folder stores the information used for the **validation** of the ontology analysis framework based on the PHAMS space (Z-OQuaRE). **Two ontologies** are used:
 
 - **Gene Ontology (GO)**
 - **EDAM**
