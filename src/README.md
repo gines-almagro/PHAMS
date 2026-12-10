@@ -1,10 +1,6 @@
 # PHAMS Framework – Z-OQuare Ontology Metrics & Complex-Attribution Toolkit
 
-Z-OQuare is an instantiation of phasorial assessment and measurement space (PHAMS) for analyzing OWL ontologies based on an advanced characterization that projects metrics onto the complex plane
-($z = m·e^{iθ}$) and decomposes the contribution of each element (class, path
-or axiom) to each aggregated metric. It includes a dynamic comparison pipeline
-between two entities (two versions of the same ontology, two different
-ontologies, etc.).
+Z-OQuare is an instantiation of phasorial assessment and measurement space (PHAMS) for analyzing OWL ontologies based on an advanced characterization that projects metrics onto the complex plane ($z = m·e^{iθ}$) and decomposes the contribution of each element (class, path or axiom) to each aggregated metric. It includes a dynamic comparison pipeline between two entities (two versions of the same ontology, two different ontologies, etc.).
 
 ---
 
@@ -20,7 +16,6 @@ ontologies, etc.).
    - 4. `element_drilldown.py` – Element Drill-Down (static mode)
    - 5. `phams_comparison.py` – Dynamic Comparison (Phases III–V)
    - 6. `element_drilldown.py` – Element Drill-Down (dynamic B−A mode)
-   - 7. `pareto_block_analysis_difference.py` – Pareto & Block-Weight (difference)
 5. [Output Structure](#output-structure)
 
 ---
@@ -33,8 +28,8 @@ blocks:
 | Phase | Output | Responsible script |
 |-------|--------|---------------------|
 | **Phase 0 – Capture** | Basic metrics per element | `main.py` |
-| **Phase I – Geometric Identity Module: Raw aggregation and Structural Decomposition** | Characterization per element (raw), metric (raw), feature (norm) and global (norm). Pareto analysis and bloc-weight profiling per metric | `complex_metrics.py` + `pareto_block_analysis.py`|
-| **Phase II – Attribution Module: Structural Decomposition** | $A_{\theta}$, $A_{\rho}$, $A_{z}$ contributions per element $\to$ metric, metric $\to$ feature, metric $\to$ global, feature $\to$ global | `complex_metrics.py` + `element_drilldown.py` |
+| **Phase I – Geometric Identity Module: Raw aggregation and Structural Decomposition** | Characterization per element (raw), metric (raw), feature (norm) and global (norm).| `complex_metrics.py`|
+| **Phase II – Attribution Module: Structural Decomposition** | $A_{\theta}$, $A_{\rho}$, $A_{z}$ contributions per element $\to$ metric, metric $\to$ feature, metric $\to$ global, feature $\to$ global,  Pareto analysis and bloc-weight profiling per metric | `complex_metrics.py` + `element_drilldown.py` + `pareto_block_analysis.py`|
 | **Phase III – Dynamic Characterization: Difference** | Δz, Δρ, Δθ, $\rho_B / \rho_A$ per element (raw), metric (raw), feature (norm) and global (norm) | `phams_comparison.py`|
 | **Phase IV – Dynamic Attribution** | $A_{\theta}$, $A_{\rho}$, $A_{z}$ contributions per $\Delta$ element, $\Delta$ metric and $\Delta$ feature to $\Delta$ global | `phams_comparison.py` + `element_drilldown.py` |
 | **Phase V – Global aggregation of the difference** | Global z_diff, L1 normalization and statistical tests| `phams_comparison.py` |
@@ -81,8 +76,8 @@ ontology.owl
 [1] main.py                       →  output/metrics.json  (basic metrics)
      │
      ▼
-[2] complex_metrics_parall.py     →  output/<entity>_phams_characterization.json   (Phases I + II metrics + Global)
-                                   →  output/<entity>_elements_decomposition.json  (Phase II per element)
+[2] complex_metrics.py             →  output/<entity>_phams_characterization.json   (Phases I + II: metrics + features + Global)
+                                   →  output/<entity>_elements_decomposition.json  (Phases I + II per element)
                                    →  output/plots/complex_plane.png
                                    →  output/plots/radar_<scaling>.png
                                    →  output/plots/<metric>_decomposition.png (one per metric)
@@ -107,23 +102,30 @@ Requires the static flow to have been executed for **both** entities (A and B):
                 ▼
 [5] phams_comparison.py            →  comparison_output/phams_comparison_results.json  (Phases III, IV, V)
                                       comparison_output/complex_difference.png
+                                      comparison_output/phaseV_effect_sizes.png
                 │
                 ▼
 [6] element_drilldown.py (B−A)    →  Markdown table with top-N elements of the difference
-                │
-                ▼
-[7] pareto_block_analysis_difference.py   →  Pareto + Block-Weight plots of the difference + table
 ```
 
 ---
 
 ## Script Reference
 
-### 1. `main.py` – Basic Metrics
+### 1. `main.py` – Basic Metrics (Phase 0)
 
-**Purpose:** Loads an OWL ontology using `owlready2` and produces a JSON
-snapshot with all the basic metrics (class counts, hierarchy depth, properties,
-axiomatics, etc.). It is the entry point for the entire PHAMS pipeline.
+**Purpose:** Loads an OWL ontology using `owlready2` and produces a JSON snapshot with all the basic metrics (class counts, hierarchy depth, properties, axiomatics, etc.). It is the entry point for the entire PHAMS pipeline.
+
+**Structure**
+
+```
+├── main.py                 ← CLI entry point
+├── models.py               ← dataclass models for every metric element
+├── loader.py               ← OWL loading via owlready2
+├── basic_metrics.py        ← extraction engine
+├── storage.py              ← JSON / CSV persistence
+├── utils.py                ← local_name, path enumeration, sup helpers
+```
 
 **Parameters:**
 
@@ -144,12 +146,12 @@ python main.py https://w3id.org/example/ontology.owl --verbose
 
 ---
 
-### 2. `complex_metrics_parall.py` – Derived metrics, features and global system (Phases I & II)
+### 2. `complex_metrics.py` – Derived metrics, features and global system (Phases I & II)
 
 **Purpose:** Starting from the `metrics.json` produced by `main.py`, it computes:
 
 1. **Phase I – Raw aggregation:** for each metric, a complex value
-   `z_raw = m·e^{iθ}` and a Global `z_raw` aggregating all metrics.
+   $z_{raw} = m·e^{iθ}$ and a normalized Feature $z_F$ and Global $z_{sys}$ aggregating all metrics.
 2. **Phase II – Per-element decomposition:** for each metric, a list of
    elements with their contribution `{element_id, m_k, θ_k, a_k, b_k, ρ_k}`.
 3. Plots:
@@ -157,8 +159,7 @@ python main.py https://w3id.org/example/ontology.owl --verbose
    - Radar chart (1–5 or raw, depending on `--scaling`).
    - Per-element decomposition for each metric.
 
-It uses **parallelization** via `concurrent.futures` to accelerate the
-characterization.
+It uses **parallelization** via `concurrent.futures` to accelerate the characterization.
 
 **Parameters:**
 
@@ -171,7 +172,7 @@ characterization.
 
 **Outputs:**
 
-- `<output_dir>/<entity>_phams_characterization.json` – Main characterization (Phases I & II metrics + Global).
+- `<output_dir>/<entity>_phams_characterization.json` – Main characterization (Phases I & II metrics + Features + Global).
 - `<output_dir>/<entity>_elements_decomposition.json` – Per-element decomposition.
 - `<output_dir>/plots/complex_plane.png`
 - `<output_dir>/plots/radar_<scaling>.png`
@@ -180,7 +181,7 @@ characterization.
 **Example:**
 
 ```bash
-python complex_metrics_parall.py output/metrics.json \
+python complex_metrics.py output/metrics.json \
     --scaling oquare \
     --density_weight cumulative \
     --output_dir output
@@ -188,10 +189,9 @@ python complex_metrics_parall.py output/metrics.json \
 
 ---
 
-### 3. `pareto_block_analysis_phaseI.py` – Static Pareto & Block-Weight
+### 3. `pareto_block_analysis.py` – Static Pareto & Block-Weight
 
-**Purpose:** Starting from `<entity>_elements_decomposition.json`, it produces
-for a given metric and component (`a_k`, `b_k`, `ρ_k` or `θ_k`):
+**Purpose:** Starting from `<entity>_elements_decomposition.json`, it produces for a given metric and component (`a_k`, `b_k`, `ρ_k` or `θ_k`):
 
 - **Pareto** chart (cumulative curve with percentage threshold).
 - **Block-Weight** plot and table: histogram of element weights grouped into
@@ -218,14 +218,9 @@ python pareto_block_analysis_phaseI.py output/MyOnto_elements_decomposition.json
 
 ### 4. `element_drilldown.py` (static mode) – Top-N elements of a metric
 
-**Purpose:** Starting from a single `*_elements_decomposition.json`, returns
-a **Markdown table** with the top-N elements of a given metric, sorted by the
-specified component. It also allows retrieving the values of a specific
-element by its `element_id`.
+**Purpose:** Starting from a single `*_elements_decomposition.json`, returns a **Markdown table** with the top-N elements of a given metric, sorted by the specified component. It also allows retrieving the values of a specific element by its `element_id`.
 
-The *baseline* shown in the header is `1 / N_elements` (uniform), which allows
-comparing each element's actual contribution against a homogeneous
-distribution.
+The *baseline* shown in the header is `1 / N_elements` (uniform), which allows comparing each element's actual contribution against a homogeneous distribution.
 
 **Parameters:**
 
@@ -279,6 +274,7 @@ It also generates the complex-plane plot of the difference.
 
 - `<output_dir>/phams_comparison_results.json` – Full results (Phases III–V).
 - `<output_dir>/complex_difference.png` – Complex plane of the differences.
+- `output_dir>/phaseV_effect_sizes.png` - Bar chart of effect sizes, their 95% CI and statistical significance.
 
 **Example:**
 
@@ -336,46 +332,6 @@ python element_drilldown.py \
 
 ---
 
-### 7. `pareto_block_analysis_difference.py` – Pareto & Block-Weight of the difference
-
-**Purpose:** Starting from the two `*_elements_decomposition.json` files of A
-and B, it produces for a given metric:
-
-- **Pareto** plot of the difference (left axis: `component_1`).
-- **Cumulative** curve of the secondary component (right axis: `component_2`).
-- **Block-Weight** plot of the difference, grouped into `--bins` buckets.
-- **Block-Weight table** with weights and counts per bucket.
-
-**Parameters:**
-
-| Parameter        | Type     | Default  | Description |
-|------------------|----------|----------|-------------|
-| `json_A`         | positional | –      | Path to A's `*_elements_decomposition.json` |
-| `json_B`         | positional | –      | Same for B |
-| `metric`         | positional | –      | Metric to analyze |
-| `component_1`    | choice   | –        | Primary component (left axis, Pareto) |
-| `component_2`    | choice   | –        | Secondary component (right axis, cumulative) |
-| `percentage`     | float    | –        | Pareto threshold (0–100) |
-| `--bins`         | integer  | `25`     | Number of buckets for the Block-Weight |
-| `--out_dir`      | optional | `.`      | Output directory for the plot |
-| `--entity_name`  | optional | `A_vs_B` | Name to display in the plot title |
-
-**Choices for `component_1`/`component_2`:** `delta_a_k`, `delta_b_k`,
-`delta_rho_k`, `delta_theta_k`, `percent_complex`, `percent_magnitude`,
-`percent_phase`.
-
-**Example:**
-
-```bash
-python pareto_block_analysis_difference.py \
-    output/A_elements_decomposition.json \
-    output/B_elements_decomposition.json \
-    Z_DIT delta_a_k percent_complex 80 --bins 25 \
-    --out_dir comparison_output --entity_name "OntoA_vs_OntoB"
-```
-
----
-
 ## Output Structure
 
 ```
@@ -391,7 +347,8 @@ python pareto_block_analysis_difference.py \
 │
 └── comparison_output/                          # Dynamic flow outputs
     ├── phams_comparison_results.json
-    └── complex_difference.png
+    ├── complex_difference.png
+    └── phaseV_effect_sizes.png
 ```
 
 > `<entity>` is derived from the penultimate segment of the `ontology_iri`
